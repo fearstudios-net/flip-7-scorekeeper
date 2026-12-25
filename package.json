@@ -1,0 +1,28 @@
+{
+  "name": "flip-7-scorekeeper",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A shared scorekeeper for Flip 7. One person hosts, everyone joins with a code and scores from their own phone.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --disable-warning=ExperimentalWarning --watch-path=server --watch-path=shared server/main.ts --dev",
+    "build": "tsc && vite build",
+    "start": "node --disable-warning=ExperimentalWarning server/main.ts",
+    "check": "tsc",
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/unit/*.test.ts\"",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource/caprasimo": "^6.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "preact": "^11.3.0",
+    "typescript": "^7.1.2",
+    "uqr": "^0.1.3",
+    "vite": "^8.4.6"
+  }
+}

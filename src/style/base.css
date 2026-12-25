@@ -1,0 +1,204 @@
+/* A dark felt table with cream cards on it. */
+:root {
+  color-scheme: dark;
+
+  --deep: #062524;
+  --felt: #0c3b3a;
+  --lift: #13504d;
+  --raise: #1a605c;
+  --line: #2a736d;
+  --cream: #fff3d6;
+  --dim: #a9c9c0;
+  --ink: #16302f;
+  --ink-dim: #5b6a5f;
+  --gold: #ffc53d;
+  --gold-edge: #bf8200;
+  --bust: #ff7d6b;
+  --bust-ink: #c9301f;
+  --ice: #8fdcff;
+  --ice-ink: #0f5f8a;
+
+  --of-coral: #ff8466;
+  --of-sky: #63c8ff;
+  --of-gold: #ffcb45;
+  --of-violet: #a98bff;
+  --of-lime: #b5dd4c;
+  --of-pink: #ff8fc7;
+  --of-orange: #ffa04d;
+  --of-blue: #7ba2ff;
+  --of-mint: #5fe0b8;
+  --of-red: #ff6b6b;
+  --of-sand: #e2c79a;
+  --of-lilac: #d7a6ff;
+
+  /* Caprasimo has no minus sign. Asking for weight 900 without faking it leaves its letters as they
+     are, and borrows a minus from Figtree that is just as heavy. */
+  --display: 'Caprasimo', 'Figtree Variable', Georgia, serif;
+  --text: 'Figtree Variable', system-ui, -apple-system, sans-serif;
+
+  --pad: 16px;
+  /* What is behind things that float over a scrolling page. */
+  --behind: #0a3231;
+  --bounce: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.of-coral { --own: var(--of-coral); }
+.of-sky { --own: var(--of-sky); }
+.of-gold { --own: var(--of-gold); }
+.of-violet { --own: var(--of-violet); }
+.of-lime { --own: var(--of-lime); }
+.of-pink { --own: var(--of-pink); }
+.of-orange { --own: var(--of-orange); }
+.of-blue { --own: var(--of-blue); }
+.of-mint { --own: var(--of-mint); }
+.of-red { --own: var(--of-red); }
+.of-sand { --own: var(--of-sand); }
+.of-lilac { --own: var(--of-lilac); }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: var(--felt);
+  color: var(--cream);
+  font: 500 16px/1.4 var(--text);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  font-synthesis: none;
+}
+
+/* On the body and not on html, so the whole window stays the thing that scrolls. */
+body {
+  overflow-x: hidden;
+}
+
+.has-sheet body {
+  overflow: hidden;
+}
+
+/* A fixed layer of its own, because phones redraw fixed backgrounds badly. */
+body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(130% 60% at 50% 0, #15534f 0, var(--felt) 60%, #092f2e 100%);
+}
+
+h1,
+h2 {
+  font: 900 34px/1.05 var(--display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 21px;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+small {
+  font-size: 14px;
+}
+
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+a,
+label {
+  touch-action: manipulation;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--dim);
+}
+
+.icon {
+  flex: none;
+  display: block;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

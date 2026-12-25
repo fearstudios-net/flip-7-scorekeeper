@@ -1,0 +1,295 @@
+/* Number cards, faces and everything drawn like a card. */
+
+.number-0 { --hue: #c72873; }
+.number-1 { --hue: #5d6766; }
+.number-2 { --hue: #6b7000; }
+.number-3 { --hue: #cc2a41; }
+.number-4 { --hue: #0f74a8; }
+.number-5 { --hue: #2f7f24; }
+.number-6 { --hue: #7a45b8; }
+.number-7 { --hue: #c4441b; }
+.number-8 { --hue: #147a6a; }
+.number-9 { --hue: #a95900; }
+.number-10 { --hue: #b3261e; }
+.number-11 { --hue: #3557c9; }
+.number-12 { --hue: #6b4e3a; }
+.number-13 { --hue: #2b2f55; }
+
+.card {
+  --w: 56px;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--w);
+  height: calc(var(--w) * 1.4);
+  border-radius: calc(var(--w) * 0.15);
+  font: 900 calc(var(--w) * 0.62) / 1 var(--display);
+}
+
+.card.is-face {
+  background: var(--cream);
+  color: var(--hue);
+  box-shadow: 0 2px 5px #0000004d;
+}
+
+/* The thin frame printed inside the edge of a card. */
+.card.is-face::after,
+.card.is-mod::after,
+.flip-up::after {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border: 1.5px solid currentColor;
+  border-radius: 10%;
+  opacity: 0.3;
+}
+
+.card.is-mod {
+  background: var(--gold);
+  color: var(--ink);
+  font-size: calc(var(--w) * 0.4);
+}
+
+.card.is-mod.is-minus {
+  background: #cbb3ff;
+}
+
+/* A code dealt onto the table. */
+.code-cards {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.code-cards .card {
+  --w: clamp(50px, 16.4vw, 76px);
+  --turn: calc((var(--i) - 2) * 2.4deg);
+  transform: rotate(var(--turn)) translateY(calc((var(--i) - 2) * (var(--i) - 2) * 1.6px));
+  animation: deal 0.45s calc(var(--i) * 70ms) var(--bounce) backwards;
+}
+
+@keyframes deal {
+  from { opacity: 0; transform: translateY(-50px) rotate(-14deg); }
+}
+
+/* Small cards next to a name. */
+.mini-hand {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mini-hand .tag {
+  margin-right: 4px;
+}
+
+.mini {
+  flex: 0 1 18px;
+  min-width: 13px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--cream);
+  color: var(--hue);
+  box-shadow: -1px 0 0 1px #0c3b3a;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 22px;
+  letter-spacing: -0.04em;
+  text-align: center;
+  white-space: nowrap;
+  animation: pop 0.25s var(--bounce);
+}
+
+.mini.is-mod {
+  flex-basis: 26px;
+  min-width: 24px;
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.mini.is-minus {
+  background: #cbb3ff;
+}
+
+/* A card that turns over: dark on one side, cream on the other. One side narrows to its edge,
+   then the other widens, which looks the same as a real turn and works without 3D. */
+.flip {
+  position: relative;
+  display: block;
+}
+
+.flip-down,
+.flip-up {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  transition: transform 0.12s 0.1s ease-out;
+}
+
+.flip-down {
+  background: #0a3130;
+  color: #d5e3d3;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.flip-up {
+  background: var(--cream);
+  color: var(--hue);
+  box-shadow: 0 2px 6px #00000059;
+}
+
+.flip:not(.is-up) .flip-up,
+.flip.is-up .flip-down {
+  transform: scaleX(0);
+  transition: transform 0.1s ease-in;
+}
+
+/* Faces. */
+.avatar {
+  flex: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--own, var(--lift));
+}
+
+.avatar-face,
+.avatar-crown,
+.face-choice {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+.avatar-face {
+  font-size: calc(var(--size) * 0.6);
+  line-height: 1;
+}
+
+.avatar.is-away {
+  background: #ffffff24;
+}
+
+.avatar.is-away .avatar-face {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.avatar-crown {
+  position: absolute;
+  top: calc(var(--size) * -0.34);
+  left: 50%;
+  font-size: calc(var(--size) * 0.46);
+  line-height: 1;
+  transform: translateX(-50%) rotate(-7deg);
+}
+
+.faces {
+  flex: none;
+  display: inline-flex;
+}
+
+.faces .avatar {
+  box-shadow: 0 0 0 2.5px #0f4442;
+}
+
+.faces .avatar + .avatar {
+  margin-left: calc(var(--size) * -0.26);
+}
+
+.faces-more {
+  background: var(--raise);
+  font-size: calc(var(--size) * 0.36);
+  font-weight: 800;
+}
+
+/* Choosing a name, face and color. */
+.person-form {
+  display: grid;
+  gap: 18px;
+}
+
+.person-name {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.person-name .avatar {
+  align-self: center;
+}
+
+.picker {
+  min-width: 0;
+}
+
+.picker legend {
+  margin-bottom: 8px;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.faces-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.face-choice {
+  height: 44px;
+  border-radius: 13px;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.face-choice[aria-pressed='true'] {
+  background: var(--cream);
+}
+
+.colors-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.color-choice {
+  height: 40px;
+  border-radius: 12px;
+  background: var(--own);
+}
+
+.color-choice[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px #0f4543, 0 0 0 6px var(--cream);
+}
+
+.color-choice:disabled {
+  opacity: 0.2;
+}
+
+/* The button stays in reach while the faces scroll by. */
+.person-submit {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  margin: 0 calc(var(--pad) * -1);
+  padding: 18px var(--pad) calc(20px + var(--safe-bottom));
+  background: linear-gradient(transparent, var(--behind) 18px);
+}
+
+.qr {
+  display: block;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.qr path {
+  fill: currentColor;
+}

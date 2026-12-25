@@ -1,0 +1,105 @@
+import { expect, test } from '@playwright/test';
+import { bank, host, join, lane, phone, tap, typeScore } from './phones.ts';
+
+test('a whole game, with everybody entering their own cards', async ({ browser }) => {
+  const [ana, ben, cleo] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  const code = await host(ana, 'Ana');
+  await join(ben, code, 'Ben');
+  await join(cleo, code, 'Cleo');
+  await expect(ana.locator('.seat-name')).toHaveText(['Ana (you)', 'Ben', 'Cleo']);
+
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  await tap(ana, 12, 7, '+4', '×2');
+
+  // The others see Ana's cards before Ana banks them.
+  await expect(lane(ben, 'Ana').locator('.lane-pending')).toHaveText('+42');
+  await expect(lane(ben, 'Ana').locator('.mini')).toHaveText(['7', '12', '+4', '×2']);
+  await bank(ana, 42);
+
+  await tap(ben, 0, 1, 2, 3, 4, 5, 6);
+  await bank(ben, 36);
+  await expect(cleo.getByText('flipped 7!')).toBeVisible();
+
+  await cleo.getByRole('button', { name: 'Enter my cards' }).click();
+  await cleo.getByRole('button', { name: 'Busted' }).click();
+  for (const page of [ana, ben, cleo]) {
+    await expect(page.getByRole('heading', { name: 'Round 2' })).toBeVisible();
+    await expect(page.locator('.lane-name')).toHaveText(['Ana', 'Ben', 'Cleo']);
+    await expect(page.locator('.lane-total')).toHaveText(['42', '36', '0']);
+  }
+
+  await typeScore(ana, 158);
+  await typeScore(ben, 20);
+  await typeScore(cleo, 9);
+  for (const page of [ana, ben, cleo]) await expect(page.getByRole('heading', { name: 'Ana wins!' })).toBeVisible();
+
+  // Ben's last round was entered wrong. Fixing it changes the winner on every phone.
+  await ben.getByRole('button', { name: 'Ben, round 2: 20' }).click();
+  await ben.getByLabel('Points this round').fill('170');
+  await ben.getByRole('button', { name: 'Save 170' }).click();
+  for (const page of [ana, ben, cleo]) await expect(page.getByRole('heading', { name: 'Ben wins!' })).toBeVisible();
+
+  await ana.getByRole('button', { name: 'Play again' }).click();
+  await expect(cleo.getByRole('heading', { name: 'Round 1' })).toBeVisible();
+
+  // The finished game is in everybody's history.
+  await cleo.goto('/history');
+  await expect(cleo.getByText('You came 3rd')).toBeVisible();
+  await cleo.goto('/players');
+  await expect(cleo.locator('.league-name strong')).toHaveText(['Ben', 'Ana', 'Cleo']);
+});
+
+test('a tie goes to one more round', async ({ browser }) => {
+  const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
+  await join(ben, await host(ana, 'Ana'), 'Ben');
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  await typeScore(ana, 200);
+  await typeScore(ben, 200);
+  await expect(ben.getByText('Waiting for Ana to decide')).toBeVisible();
+  await ana.getByRole('button', { name: 'One more round' }).click();
+  await typeScore(ana, 5);
+  await typeScore(ben, 6);
+  await expect(ana.getByRole('heading', { name: 'Ben wins!' })).toBeVisible();
+});
+
+test('the same people meet again without a code', async ({ browser }) => {
+  const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
+  await join(ben, await host(ana, 'Ana'), 'Ben');
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  await typeScore(ana, 200);
+  await typeScore(ben, 10);
+  await expect(ben.getByRole('heading', { name: 'Ana wins!' })).toBeVisible();
+
+  await Promise.all([ana.goto('/'), ben.goto('/')]);
+  await ben.getByRole('button', { name: /Ana.*Last played today/ }).click();
+  await expect(ben.getByRole('heading', { name: 'Your game' })).toBeVisible();
+  await ana.reload();
+  await ana.getByRole('link', { name: /Ben’s game.*You’re invited/ }).click();
+  await ana.getByRole('button', { name: 'Join the game' }).click();
+  await expect(ben.locator('.seat-name')).toHaveText(['Ben (you)', 'Ana']);
+});
+
+test('somebody without a phone plays along, and Brutal mode lets a Flip 7 hurt', async ({ browser }) => {
+  const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
+  await join(ben, await host(ana, 'Ana'), 'Ben');
+  await ana.getByRole('button', { name: 'Add someone without a phone' }).click();
+  await ana.getByLabel('Their name').fill('Oma');
+  await ana.getByRole('button', { name: 'Add to the game' }).click();
+  await ana.getByRole('button', { name: 'With a Vengeance' }).click();
+  await ana.getByRole('switch', { name: /Brutal mode/ }).click();
+  await expect(ben.getByText('Brutal deck')).toBeVisible();
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+
+  await tap(ana, 13, 13, '−6');
+  await bank(ana, 20);
+  await ana.getByRole('button', { name: 'Enter cards for Oma' }).click();
+  await tap(ana, 1, 2, 3, 4, 5, 6, 7);
+  await ana.getByLabel('Use the 15 points').selectOption('Take 15 off Ben');
+  await bank(ana, 28);
+  await ben.getByRole('button', { name: 'Enter my cards' }).click();
+  await ben.getByRole('button', { name: 'Busted' }).click();
+  await tap(ben, '−4');
+  await ben.getByRole('button', { name: 'Bank the bust, −4' }).click();
+  await expect(ana.locator('.lane-name')).toHaveText(['Oma', 'Ana', 'Ben']);
+  await expect(ana.locator('.lane-total')).toHaveText(['28', '20', '−19']);
+});
