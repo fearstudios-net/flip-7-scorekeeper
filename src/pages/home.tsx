@@ -6,10 +6,12 @@ import { follow, navigate } from '../lib/route.ts';
 import { history, hostGame, randomPerson, refreshHistory, refreshSession, session } from '../lib/session.ts';
 import { count, day, listNames, possessive } from '../lib/words.ts';
 import { Faces } from '../ui/avatar.tsx';
+import { Fan } from '../ui/cards.tsx';
 import { CodeInput } from '../ui/code-input.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { PersonForm } from '../ui/person-form.tsx';
 import { Sheet } from '../ui/sheet.tsx';
+import { Sign } from '../ui/sign.tsx';
 import { toast } from '../ui/toast.tsx';
 import { Shell } from './shell.tsx';
 
@@ -62,7 +64,9 @@ export function Home() {
 
       <header class="hero">
         <Fan />
-        <h1>Keep score together</h1>
+        <h1 aria-label="Keep score together">
+          <Sign band="Keep score" ribbon="together" />
+        </h1>
         <p>One of you hosts. Everyone joins with the code and enters their own cards.</p>
       </header>
 
@@ -109,19 +113,6 @@ function Naming({ onHost }: { onHost: (person: ReturnType<typeof randomPerson>) 
   return <PersonForm start={start} submit="Host a game" onSubmit={onHost} />;
 }
 
-/** Seven different numbers: the hand everybody hopes for. */
-function Fan() {
-  return (
-    <div class="fan" aria-hidden="true">
-      {[1, 3, 4, 5, 7, 8, 12].map((card, i) => (
-        <span key={card} class={`card is-face number-${card}`} style={{ '--i': i - 3 }}>
-          {card}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function TableRow({ table }: { table: TableCard }) {
   const { code, invited, hosting, hostName, status, round, leader, people } = table;
   const whose = hosting ? 'Your game' : hostName ? `${possessive(hostName)} game` : 'Your game';
@@ -139,7 +130,7 @@ function TableRow({ table }: { table: TableCard }) {
 
   return (
     <div class="table-row">
-      <a href={`/${code}`} onClick={follow}>
+      <a class="paper" href={`/${code}`} onClick={follow}>
         <span class="row-text">
           <strong>{whose}</strong>
           <small>

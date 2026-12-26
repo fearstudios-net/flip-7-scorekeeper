@@ -12,12 +12,14 @@ export function TableHeader({ title, detail, showCode = true }: { title: Compone
   const [open, setOpen] = useState<'invite' | 'menu' | null>(null);
   return (
     <header class="table-head">
-      <a class="round-button" href="/" onClick={follow} aria-label="Start page">
-        <Icon name="back" />
-      </a>
-      <div class="table-title">
-        <h1>{title}</h1>
-        {detail && <p>{detail}</p>}
+      <div class="table-sign">
+        <a href="/" onClick={follow} aria-label="Start page">
+          <Icon name="back" size={24} />
+        </a>
+        <div class="table-title">
+          <h1>{title}</h1>
+          {detail && <p>{detail}</p>}
+        </div>
       </div>
       {showCode && (
         <button type="button" class="code-button" aria-label={`Game code ${room.code}. Show how to join.`} onClick={() => setOpen('invite')}>

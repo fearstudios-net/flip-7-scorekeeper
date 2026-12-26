@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { CODE_LENGTH } from '../../shared/api.ts';
 import { call, messageOf } from '../lib/api.ts';
 import { navigate } from '../lib/route.ts';
+import { Card, CardBack } from './cards.tsx';
 
 /** Five face-down cards that flip over as the code is typed. */
 export function CodeInput() {
@@ -55,9 +56,11 @@ export function CodeInput() {
         />
         <span class="code-slots" aria-hidden="true">
           {Array.from({ length: CODE_LENGTH }, (_, i) => (
-            <span key={i} class={`flip ${code[i] ? `is-up number-${code[i]}` : ''} ${i === code.length ? 'is-next' : ''}`}>
-              <span class="flip-down" />
-              <span class="flip-up">{code[i]}</span>
+            <span key={i} class={`flip ${code[i] ? 'is-up' : ''} ${i === code.length ? 'is-next' : ''}`}>
+              <span class="flip-down">
+                <CardBack />
+              </span>
+              <span class="flip-up">{code[i] && <Card face={code[i]} />}</span>
             </span>
           ))}
         </span>

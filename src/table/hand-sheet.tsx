@@ -4,9 +4,10 @@ import {
   copiesAllowed, emptyHand, explainHand, highestCard, isFlip7, isZeroed, scoreHand, typedRange,
 } from '../../shared/cards.ts';
 import type { Game, Seat } from '../../shared/game.ts';
+import { CREAM, NIGHT, RED } from '../lib/art.ts';
 import { score } from '../lib/words.ts';
 import { Avatar } from '../ui/avatar.tsx';
-import { modLabel } from '../ui/cards.tsx';
+import { Card, CardBack, Numeral, modLabel } from '../ui/cards.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { Sheet } from '../ui/sheet.tsx';
 import { seatOf, useTable } from './context.ts';
@@ -121,14 +122,14 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
         </button>
       }
     >
-      <div class="tally">
+      <div class={`tally ${flipped7 ? 'is-full' : ''}`}>
         <div class="tally-cards">
-          <ol class={`slots ${flipped7 ? 'is-full' : ''}`} aria-label={`${hand.cards.length} of 7 number cards`}>
+          <ol class="slots" aria-label={`${hand.cards.length} of 7 number cards`}>
             {Array.from({ length: FULL_HAND }, (_, i) => {
               const card = hand.cards[i];
               return (
-                <li key={i} class={card === undefined ? 'slot' : `slot card is-face number-${card}`}>
-                  {card}
+                <li key={i} class={`slot ${card === undefined ? '' : 'is-held'}`}>
+                  {card !== undefined && <Card key={card} face={card} look="plain" />}
                 </li>
               );
             })}
@@ -159,15 +160,17 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
                 <button
                   key={card}
                   type="button"
-                  class={`flip number-${card} ${held ? 'is-up' : ''}`}
+                  class={`flip ${held ? 'is-up' : ''}`}
                   aria-pressed={held > 0}
                   aria-label={held > 1 ? `${card}, two of them` : String(card)}
                   disabled={!held && full}
                   onClick={() => tapCard(card)}
                 >
-                  <span class="flip-down">{card}</span>
+                  <span class="flip-down">
+                    <CardBack face={card} />
+                  </span>
                   <span class="flip-up">
-                    {card}
+                    <Card face={card} />
                     {held > 1 && <small>×2</small>}
                   </span>
                 </button>
@@ -177,9 +180,7 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
 
           <div class="mods" role="group" aria-label="Modifier cards">
             {MODS[rules.mode].map((mod) => (
-              <button key={mod} type="button" class={`mod ${rules.mode === 'vengeance' ? 'is-minus' : ''}`} aria-pressed={hand.mods.includes(mod)} onClick={() => tapMod(mod)}>
-                {modLabel(mod)}
-              </button>
+              <ModButton key={mod} label={modLabel(mod)} isMinus={rules.mode === 'vengeance'} isHeld={hand.mods.includes(mod)} onTap={() => tapMod(mod)} />
             ))}
           </div>
 
@@ -230,6 +231,20 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
         </button>
       </div>
     </Sheet>
+  );
+}
+
+/** A modifier, lying on its side to save room. It turns over like the number cards. */
+function ModButton({ label, isMinus, isHeld, onTap }: { label: string; isMinus: boolean; isHeld: boolean; onTap: () => void }) {
+  return (
+    <button type="button" class={`mod flip ${isMinus ? 'is-minus' : ''} ${isHeld ? 'is-up' : ''}`} aria-pressed={isHeld} aria-label={label} onClick={onTap}>
+      <span class="flip-down">
+        <Numeral text={label} hue={isMinus ? '#ff9d94' : '#ffc266'} plain={NIGHT} />
+      </span>
+      <span class="flip-up">
+        <Numeral text={label} hue={isMinus ? CREAM : RED} />
+      </span>
+    </button>
   );
 }
 
@@ -299,14 +314,10 @@ export function HandView({ seat, hand, game, round, onClose }: { seat: Pick<Seat
         {hand.cards.length + hand.mods.length > 0 && (
           <div class="hand-view-cards">
             {hand.cards.map((card, i) => (
-              <span key={i} class={`card is-face number-${card}`}>
-                {card}
-              </span>
+              <Card key={i} face={card} />
             ))}
             {hand.mods.map((mod) => (
-              <span key={mod} class={`card is-mod ${game.rules.mode === 'vengeance' ? 'is-minus' : ''}`}>
-                {modLabel(mod)}
-              </span>
+              <Card key={mod} face={modLabel(mod)} />
             ))}
           </div>
         )}

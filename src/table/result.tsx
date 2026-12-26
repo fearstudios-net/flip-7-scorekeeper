@@ -4,18 +4,23 @@ import { awards } from '../../shared/history.ts';
 import { resultCard, shareResult } from '../lib/result-card.ts';
 import { count, listNames } from '../lib/words.ts';
 import { Avatar, Faces } from '../ui/avatar.tsx';
+import { Fan } from '../ui/cards.tsx';
 import { Icon } from '../ui/icon.tsx';
+import { Sign } from '../ui/sign.tsx';
 
 /** Who won, large. */
 export function Winners({ record, animate = false }: { record: GameRecord; animate?: boolean }) {
   const people = record.winners.map((seatId) => record.people[seatId]!);
+  const names = listNames(people.map(({ name }) => name));
+  const won = people.length > 1 ? 'share the win' : 'wins!';
   return (
-    <div class={`winners ${animate ? 'is-new' : ''}`}>
-      <div class="winners-card">
-        {people.length === 1 ? <Avatar person={people[0]!} size={104} crown /> : <Faces people={people} size={72} />}
+    <div class={`winners ${people.length > 1 ? 'is-shared' : ''} ${animate ? 'is-new' : ''}`}>
+      <div class="winners-people">
+        <Fan />
+        {people.length === 1 ? <Avatar person={people[0]!} crown /> : <Faces people={people} />}
       </div>
-      <h1>
-        {listNames(people.map(({ name }) => name))} {people.length > 1 ? 'share the win' : 'wins!'}
+      <h1 aria-label={`${names} ${won}`}>
+        <Sign band={names} ribbon={won} />
       </h1>
       <p class="muted">
         {count(record.rounds.length, 'round')}, race to {record.rules.target}

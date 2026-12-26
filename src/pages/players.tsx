@@ -88,7 +88,7 @@ function Records({ list }: { list: ReturnType<typeof records> }) {
         {entries.map(([title, best, unit]) =>
           best ? (
             <li key={title}>
-              <a href={`/game/${best.game.id}`} onClick={follow}>
+              <a class="paper" href={`/game/${best.game.id}`} onClick={follow}>
                 <span class="record-title">{title}</span>
                 <span class="record-value">
                   {best.value} <small>{unit}</small>

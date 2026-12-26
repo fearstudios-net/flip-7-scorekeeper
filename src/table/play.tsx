@@ -7,6 +7,7 @@ import { modeName } from '../ui/cards.tsx';
 import { Confetti } from '../ui/confetti.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { Confirm } from '../ui/sheet.tsx';
+import { Sign } from '../ui/sign.tsx';
 import { handsNow, isAway, mySeats, seatOf, useTable } from './context.ts';
 import { HandSheet, HandView } from './hand-sheet.tsx';
 import { TableHeader } from './header.tsx';
@@ -68,7 +69,6 @@ export function Play({ game }: { game: Game }) {
             game={game}
             people={people}
             open={game.open}
-            mine={mySeat?.id}
             onCell={openCell}
             canFill={(seatId) => canScore(room, seatOf(room, seatId), me)}
           />
@@ -218,8 +218,7 @@ function Flip7Moment({ game }: { game: Game }) {
     <div class="flip7-moment" role="status">
       <Confetti pieces={70} />
       <p>
-        <span>{seat.name}</span>
-        <strong>flipped 7!</strong>
+        <Sign band={seat.name} ribbon="flipped 7!" />
       </p>
     </div>
   );

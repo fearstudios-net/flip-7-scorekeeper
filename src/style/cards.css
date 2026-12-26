@@ -1,129 +1,93 @@
 /* Number cards, faces and everything drawn like a card. */
 
-.number-0 { --hue: #c72873; }
-.number-1 { --hue: #5d6766; }
-.number-2 { --hue: #6b7000; }
-.number-3 { --hue: #cc2a41; }
-.number-4 { --hue: #0f74a8; }
-.number-5 { --hue: #2f7f24; }
-.number-6 { --hue: #7a45b8; }
-.number-7 { --hue: #c4441b; }
-.number-8 { --hue: #147a6a; }
-.number-9 { --hue: #a95900; }
-.number-10 { --hue: #b3261e; }
-.number-11 { --hue: #3557c9; }
-.number-12 { --hue: #6b4e3a; }
-.number-13 { --hue: #2b2f55; }
-
+/* The paper. What is printed on it is a drawing, and its text is only there to be read out. */
 .card {
-  --w: 56px;
   flex: none;
   position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--w);
-  height: calc(var(--w) * 1.4);
-  border-radius: calc(var(--w) * 0.15);
-  font: 900 calc(var(--w) * 0.62) / 1 var(--display);
+  display: block;
+  width: var(--w, 56px);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 8% / 5.33%;
+  background: radial-gradient(#fdf6d2, #ecdfad);
+  font-size: 0;
 }
 
-.card.is-face {
-  background: var(--cream);
-  color: var(--hue);
-  box-shadow: 0 2px 5px #0000004d;
+.card.is-plus { background: radial-gradient(#fbbd5c, #f9a726 80%); }
+.card.is-minus { background: radial-gradient(#f77d76, #f14946 80%); }
+.card.is-back { background: radial-gradient(#2b6fae, #2b3795 85%); }
+
+.card svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-/* The thin frame printed inside the edge of a card. */
-.card.is-face::after,
-.card.is-mod::after,
-.flip-up::after {
-  content: '';
-  position: absolute;
-  inset: 7%;
-  border: 1.5px solid currentColor;
-  border-radius: 10%;
-  opacity: 0.3;
+.numeral {
+  display: block;
+  overflow: visible;
 }
 
-.card.is-mod {
-  background: var(--gold);
-  color: var(--ink);
-  font-size: calc(var(--w) * 0.4);
-}
-
-.card.is-mod.is-minus {
-  background: #cbb3ff;
+.code-sign h2 {
+  margin-bottom: 9px;
 }
 
 /* A game code. The cards fill the row, whatever its width. */
 .code-cards {
-  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 6px;
 }
 
 .code-cards .card {
-  width: auto;
-  height: auto;
-  aspect-ratio: 5 / 6;
-  border-radius: 14% / 12%;
-  font-size: 42px;
+  --w: auto;
+  box-shadow: 0 3px 0 var(--night);
   animation: deal 0.45s calc(var(--i) * 70ms) var(--bounce) backwards;
-}
-
-@supports (font-size: 1cqi) {
-  .code-cards .card {
-    font-size: 15.5cqi;
-  }
 }
 
 @keyframes deal {
   from { opacity: 0; transform: translateY(-50px) rotate(-14deg); }
 }
 
-/* Small cards next to a name. */
+/* Small cards next to a name. Where there is not enough room they get narrower first, and only when they
+   cannot any more the name is shortened. */
 .mini-hand {
   display: inline-flex;
-  flex: 0 1 auto;
+  flex: 0 9999 auto;
   align-items: center;
-  min-width: 0;
+  min-width: min(var(--least), 60%);
   overflow: hidden;
 }
 
 .mini-hand .tag {
+  flex: none;
   margin-right: 4px;
 }
 
 .mini {
-  flex: 0 1 18px;
-  min-width: 13px;
-  height: 22px;
-  border-radius: 4px;
-  background: var(--cream);
-  color: var(--hue);
-  box-shadow: -1px 0 0 1px #0c3b3a;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 22px;
-  letter-spacing: -0.04em;
-  text-align: center;
-  white-space: nowrap;
+  --w: 17px;
+  flex-shrink: 1;
+  min-width: 12px;
+  height: 25px;
+  border-radius: 3px;
   animation: pop 0.25s var(--bounce);
 }
 
-.mini.is-mod {
-  flex-basis: 26px;
-  min-width: 24px;
-  background: var(--gold);
-  color: var(--ink);
-}
-
+.mini.is-plus,
 .mini.is-minus {
-  background: #cbb3ff;
+  --w: 21px;
+  min-width: 16px;
 }
 
-/* A card that turns over: dark on one side, cream on the other. One side narrows to its edge,
+.mini::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  border-radius: inherit;
+}
+
+/* A card that turns over: its back on one side, its front on the other. One side narrows to its edge,
    then the other widens, which looks the same as a real turn and works without 3D. */
 .flip {
   position: relative;
@@ -132,24 +96,13 @@
 
 .flip-down,
 .flip-up {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
+  display: block;
   transition: transform 0.12s 0.1s ease-out;
 }
 
-.flip-down {
-  background: #0a3130;
-  color: #d5e3d3;
-  box-shadow: inset 0 0 0 1.5px var(--line);
-}
-
 .flip-up {
-  background: var(--cream);
-  color: var(--hue);
-  box-shadow: 0 2px 6px #00000059;
+  position: absolute;
+  inset: 0;
 }
 
 .flip:not(.is-up) .flip-up,
@@ -158,7 +111,7 @@
   transition: transform 0.1s ease-in;
 }
 
-/* Faces. */
+/* Faces: a disc of paper in a ring of the player's color. */
 .avatar {
   flex: none;
   position: relative;
@@ -166,8 +119,10 @@
   place-items: center;
   width: var(--size);
   height: var(--size);
+  border: calc(var(--size) * 0.035 + 0.6px) solid var(--night);
   border-radius: 50%;
-  background: var(--own, var(--lift));
+  background: var(--cream);
+  box-shadow: inset 0 0 0 calc(var(--size) * 0.105) var(--own, var(--field)), inset 0 0 0 calc(var(--size) * 0.105 + 1.5px) var(--night);
 }
 
 .avatar-face,
@@ -177,12 +132,13 @@
 }
 
 .avatar-face {
-  font-size: calc(var(--size) * 0.6);
+  font-size: calc(var(--size) * 0.5);
   line-height: 1;
 }
 
 .avatar.is-away {
-  background: #ffffff24;
+  --own: #8d93c4;
+  background: #c9c8c4;
 }
 
 .avatar.is-away .avatar-face {
@@ -192,7 +148,7 @@
 
 .avatar-crown {
   position: absolute;
-  top: calc(var(--size) * -0.34);
+  top: calc(var(--size) * -0.36);
   left: 50%;
   font-size: calc(var(--size) * 0.46);
   line-height: 1;
@@ -204,16 +160,14 @@
   display: inline-flex;
 }
 
-.faces .avatar {
-  box-shadow: 0 0 0 2.5px #0f4442;
-}
-
 .faces .avatar + .avatar {
-  margin-left: calc(var(--size) * -0.26);
+  margin-left: calc(var(--size) * -0.24);
 }
 
 .faces-more {
-  background: var(--raise);
+  background: var(--night);
+  box-shadow: none;
+  color: var(--cream);
   font-size: calc(var(--size) * 0.36);
   font-weight: 800;
 }
@@ -240,46 +194,48 @@
 
 .picker legend {
   margin-bottom: 8px;
-  color: var(--dim);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .faces-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 4px;
 }
 
 .face-choice {
   height: 44px;
-  border-radius: 13px;
-  font-size: 26px;
+  border-radius: 7px;
+  font-size: 27px;
   line-height: 1;
 }
 
 .face-choice[aria-pressed='true'] {
+  border: 2px solid var(--night);
   background: var(--cream);
+  box-shadow: inset 0 0 0 2px var(--cream), inset 0 0 0 3.5px var(--yellow);
 }
 
 .colors-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
+  gap: 9px;
 }
 
 .color-choice {
   height: 40px;
-  border-radius: 12px;
+  border: 2px solid var(--night);
+  border-radius: 6px;
   background: var(--own);
 }
 
 .color-choice[aria-pressed='true'] {
-  box-shadow: 0 0 0 3px #0f4543, 0 0 0 6px var(--cream);
+  box-shadow: 0 0 0 3.5px var(--cream);
 }
 
 .color-choice:disabled {
-  opacity: 0.2;
+  opacity: 0.22;
 }
 
 /* The button stays in reach while the faces scroll by. */
@@ -294,7 +250,6 @@
 
 .qr {
   display: block;
-  border-radius: 14px;
   background: var(--cream);
   color: var(--ink);
 }
@@ -303,15 +258,17 @@
   fill: currentColor;
 }
 
-/* A small QR code that opens a big one. The label is part of the card, so it covers nothing. */
+/* A small QR code that opens a big one, in a navy and a red line like the picture in the rulebook. The label
+   is part of the card, so it covers nothing. */
 .qr-button {
-  padding: 0 0 8px;
-  border-radius: 14px;
+  padding: 3px 3px 8px;
+  border: 2.5px solid var(--night);
+  border-radius: 7px;
   background: var(--cream);
+  box-shadow: inset 0 0 0 2px var(--red), 0 4px 0 var(--night);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
+  font: 900 17px/1 var(--display);
+  letter-spacing: 0.05em;
   cursor: zoom-in;
   transition: transform 0.12s;
 }
@@ -327,21 +284,28 @@
   gap: 5px;
 }
 
+.qr-button .icon {
+  margin-top: -3px;
+}
+
 /* As big as the width or the height of the screen allows, whichever runs out first. */
 .qr-sheet {
-  --room: calc(100vh - 176px);
+  --room: calc(100vh - 190px);
 }
 
 @supports (height: 1dvh) {
   .qr-sheet {
-    --room: calc(100dvh - 176px - var(--safe-bottom));
+    --room: calc(100dvh - 190px - var(--safe-bottom));
   }
 }
 
 .qr-sheet .qr {
   width: min(100%, var(--room));
   margin: 0 auto;
-  border-radius: 20px;
+  border: 2.5px solid var(--night);
+  border-radius: 6px;
+  outline: 2px solid var(--red);
+  outline-offset: -5px;
   cursor: zoom-out;
 }
 

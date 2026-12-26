@@ -14,26 +14,54 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 0;
+  padding: 9px 0 7px;
+}
+
+/* The way back and the name of the round, on one ribbon from the edge of the page. */
+.table-sign {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: calc(var(--pad) * -1 - 6px);
+  padding: 0 30px 0 6px;
+  border: 0 solid transparent;
+  border-image: url('./art/ribbon.svg?inline') 24 66 24 24 fill / 8px 22px 8px 8px;
+  color: var(--ink);
+  --focus: var(--ink);
+}
+
+.table-sign > a {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 56px;
+}
+
+.table-sign > a:focus-visible {
+  outline-offset: -8px;
 }
 
 .table-title {
-  flex: 1;
   min-width: 0;
 }
 
 .table-title h1 {
   overflow: hidden;
-  font-size: 24px;
+  padding-top: 0.12em;
+  font-size: 27px;
+  line-height: 0.92;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .table-title p {
   overflow: hidden;
-  color: var(--dim);
-  font-size: 14px;
-  line-height: 1.25;
+  color: var(--ink-dim);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -43,12 +71,23 @@
   align-items: center;
   gap: 7px;
   height: 44px;
-  padding: 0 13px;
-  border-radius: 13px;
+  margin-left: auto;
+  padding: 3px 12px 0;
+  border: 2.5px solid var(--night);
+  border-radius: 7px;
   background: var(--cream);
+  box-shadow: inset 0 0 0 2.5px var(--cream), inset 0 0 0 4px var(--yellow);
   color: var(--ink);
-  font: 900 18px/1 var(--display);
-  letter-spacing: 0.04em;
+  font: 900 23px/1 var(--display);
+  letter-spacing: 0.07em;
+}
+
+.code-button .icon {
+  margin-top: -3px;
+}
+
+.table-sign + .round-button {
+  margin-left: auto;
 }
 
 @media (max-width: 374px) {
@@ -57,11 +96,7 @@
   }
 
   .table-title h1 {
-    font-size: 19px;
-  }
-
-  .code-button {
-    padding: 0 10px;
+    font-size: 23px;
   }
 
   .code-button .icon {
@@ -78,8 +113,8 @@
   align-items: center;
   gap: 10px;
   margin: auto calc(var(--pad) * -1) 0;
-  padding: 26px var(--pad) calc(17px + var(--safe-bottom));
-  background: linear-gradient(#0a333200, #0a3332f2 26px);
+  padding: 26px var(--pad) calc(18px + var(--safe-bottom));
+  background: linear-gradient(#28348f00, #28348ff5 26px);
   pointer-events: none;
 }
 
@@ -109,11 +144,11 @@
 .dock-note.is-waiting::before {
   content: '';
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   margin-right: 9px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--yellow);
   animation: breathe 1.6s infinite alternate;
 }
 
@@ -134,7 +169,14 @@
 }
 
 .dock-buttons .button {
-  padding: 0 12px;
+  padding-inline: 8px;
+  font-size: 24px;
+  letter-spacing: 0.03em;
+}
+
+.dock-buttons .button.is-small {
+  padding-inline: 14px;
+  font-size: 22px;
 }
 
 .dock.is-tall .dock-note,
@@ -151,29 +193,19 @@
 }
 
 .lobby h2 {
-  margin-bottom: 10px;
-}
-
-.code-sign {
-  padding: 12px 14px 14px;
-  border-radius: 18px;
-  background: #0000003d;
-}
-
-.code-sign h2 {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .invite-ways {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 18px;
+  gap: 18px;
+  margin-top: 20px;
 }
 
 .invite-ways .qr-button {
   flex: none;
-  width: 118px;
+  width: 122px;
 }
 
 .invite-ways p {
@@ -195,17 +227,17 @@
   }
 
   .invite-ways .qr-button {
-    width: 104px;
+    width: 108px;
   }
 
   .invite-ways .button {
-    padding: 0 12px;
+    padding-inline: 12px;
   }
 }
 
 @media (max-width: 340px) {
   .invite-ways .qr-button {
-    width: 96px;
+    width: 100px;
   }
 
   .invite-ways .button .icon {
@@ -219,20 +251,24 @@
 
 .seats {
   position: relative;
+  padding: 5px;
 }
 
 .seats li {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid #ffffff17;
+  padding-left: 7px;
+}
+
+.seats li + li {
+  border-top: 1.5px solid #2e319226;
 }
 
 .seats li.is-dragged {
   position: relative;
   z-index: 2;
-  border-radius: 14px;
-  background: var(--raise);
-  box-shadow: 0 8px 24px #0006;
+  border-radius: 5px;
+  background: var(--yellow);
 }
 
 .seat {
@@ -241,19 +277,19 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  min-height: 62px;
+  min-height: 60px;
   text-align: left;
 }
 
 .seat > .icon {
-  margin-left: auto;
-  color: var(--dim);
+  margin: 0 8px 0 auto;
 }
 
 .seat-name {
   overflow: hidden;
+  padding-top: 2px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -265,7 +301,7 @@
 
 .seat-note {
   margin-left: auto;
-  padding-right: 6px;
+  padding: 2px 10px 0 0;
   color: var(--dim);
   font-size: 14px;
   white-space: nowrap;
@@ -275,7 +311,7 @@
   display: grid;
   place-items: center;
   width: 44px;
-  height: 62px;
+  height: 60px;
   color: var(--dim);
   cursor: grab;
   touch-action: none;
@@ -287,7 +323,8 @@
   gap: 12px;
   width: 100%;
   min-height: 62px;
-  color: var(--dim);
+  margin-top: 4px;
+  padding-left: 14px;
   font-weight: 600;
   text-align: left;
 }
@@ -297,24 +334,29 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 2px dashed var(--line);
+  border: 2px dashed var(--yellow);
   border-radius: 50%;
+  color: var(--yellow);
 }
 
 .lobby-rules {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .lobby-rules h2 {
-  margin: 6px 0 0;
+  margin-bottom: 0;
+}
+
+.lobby-rules h2:not(:first-child) {
+  margin-top: 14px;
 }
 
 .target-custom {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .target-custom .field-problem {
@@ -335,6 +377,11 @@
   display: block;
 }
 
+.switch-row strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
 .switch-row small {
   color: var(--dim);
   line-height: 1.35;
@@ -344,10 +391,12 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: #ffffff0f;
+  padding: 2px 4px;
   font-weight: 700;
+}
+
+.rules-line .icon {
+  color: var(--yellow);
 }
 
 .rules-line span {
@@ -359,7 +408,7 @@
 /* The race */
 
 .view-switch {
-  margin: 2px 0 12px;
+  margin: 2px 0 10px;
 }
 
 .view-switch button {
@@ -367,29 +416,30 @@
 }
 
 .race {
-  --face: 44px;
+  --face: 46px;
   --bar: 18px;
   --gap: 12px;
   --side: 64px;
   --start: calc(var(--face) + var(--gap));
   --end: calc(var(--side) + var(--gap));
   position: relative;
-  padding-top: 32px;
+  padding-top: 34px;
 }
 
 /* Fewer players, bigger lanes. */
 .race.is-roomy {
-  --face: 54px;
+  --face: 58px;
   --bar: 24px;
 }
 
 .race.is-tight {
-  --face: 38px;
+  --face: 40px;
   --bar: 14px;
 }
 
 .race-line {
   position: absolute;
+  z-index: 1;
   top: 0;
   bottom: 0;
   left: calc(var(--start) + (100% - var(--start) - var(--end)) * var(--finish));
@@ -403,18 +453,20 @@
   bottom: 0;
   left: 0;
   width: 10px;
-  background: repeating-conic-gradient(#fff3d6d9 0 25%, #06252499 0 50%) 0 0 / 10px 10px;
+  background: repeating-conic-gradient(var(--cream) 0 25%, var(--night) 0 50%) 0 0 / 10px 10px;
 }
 
+/* The flag at the finish: a ribbon with a cut end. */
 .race-line span {
   position: absolute;
   top: 0;
   right: -10px;
-  padding: 4px 9px;
-  border-radius: 7px 7px 0 7px;
-  background: var(--cream);
+  padding: 6px 9px 3px 20px;
+  background: var(--yellow);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
   color: var(--ink);
-  font: 900 16px/1.1 var(--display);
+  font: 900 21px/1 var(--display);
+  letter-spacing: 0.03em;
 }
 
 .lanes {
@@ -443,8 +495,8 @@
   position: absolute;
   z-index: -1;
   inset: 2px -8px;
-  border-radius: 16px;
-  background: #ffffff12;
+  border-block: 2px solid var(--yellow);
+  background: #1b1d6059;
 }
 
 .lane-top {
@@ -455,15 +507,16 @@
   min-width: 0;
   /* Stops short of the finish line, unless somebody ran far past it. */
   width: max(60%, var(--finish) * 100% - 6px);
-  min-height: 24px;
+  min-height: 26px;
 }
 
 .lane-name {
   flex: 0 1 auto;
   min-width: 40px;
   overflow: hidden;
+  padding-top: 2px;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -473,6 +526,7 @@
   flex: 0 2 auto;
   min-width: 0;
   overflow: hidden;
+  padding-top: 2px;
   color: var(--dim);
   font-size: 14px;
   text-overflow: ellipsis;
@@ -487,6 +541,7 @@
   gap: 0 4px;
   min-width: 34px;
   height: 20px;
+  margin-top: 2px;
   overflow: hidden;
   color: var(--dim);
   font-size: 14px;
@@ -494,13 +549,17 @@
   white-space: nowrap;
 }
 
+/* A ribbon in the player's color, rolled out towards the finish. */
 .track {
+  --cut: calc(var(--bar) * 0.42);
+  --ribbon: polygon(0 0, 100% 0, calc(100% - var(--cut)) 50%, 100% 100%, 0 100%);
   grid-area: bar;
   position: relative;
   height: var(--bar);
   overflow: hidden;
-  border-radius: calc(var(--bar) / 2);
-  background: #0000003d;
+  border: 2px solid var(--night);
+  border-radius: 3px;
+  background: #1b1d608c;
 }
 
 .track > span {
@@ -510,23 +569,29 @@
 }
 
 .track-fill {
+  z-index: 1;
   left: 0;
-  border-radius: calc(var(--bar) / 2);
   background: var(--own);
+  clip-path: var(--ribbon);
   transition: width 0.7s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
 
 .track-notch {
+  z-index: 1;
   width: 2px;
   margin-left: -1px;
-  background: #0c3b3a59;
+  background: #1b1d6073;
 }
 
-/* Points on their way: striped while somebody is still tapping, calmer once they bank. */
+/* Points on their way: striped while somebody is still tapping, calmer once they bank. They start under the
+   cut end of the ribbon. */
 .track-ghost {
-  border-radius: 0 calc(var(--bar) / 2) calc(var(--bar) / 2) 0;
-  background: repeating-linear-gradient(-55deg, var(--own) 0 5px, transparent 5px 10px) 0 0 / 200% 100%;
-  opacity: 0.75;
+  margin-left: calc(var(--cut) * -1);
+  border-left: var(--cut) solid transparent;
+  box-sizing: content-box;
+  background: repeating-linear-gradient(-55deg, var(--own) 0 5px, #1b1d6000 5px 10px) 0 0 / 200% 100%;
+  clip-path: var(--ribbon);
+  opacity: 0.8;
   transition: width 0.25s;
   animation: march 1.1s linear infinite;
 }
@@ -541,12 +606,15 @@
 }
 
 .track-loss {
-  background: repeating-linear-gradient(-55deg, var(--deep) 0 4px, #0000 4px 8px);
+  z-index: 1;
+  background: repeating-linear-gradient(-55deg, var(--night) 0 4px, #0000 4px 8px);
 }
 
 .lane-total {
   grid-area: total;
-  font: 900 29px/1 var(--display);
+  padding-top: 0.1em;
+  font: 900 36px/0.8 var(--display);
+  letter-spacing: 0.02em;
   text-align: right;
 }
 
@@ -566,8 +634,12 @@
   gap: 3px;
 }
 
+.lane-points .icon {
+  margin-top: -3px;
+}
+
 .lane-points.is-banked {
-  color: var(--gold);
+  color: var(--yellow);
 }
 
 .lane.is-out {
@@ -575,19 +647,25 @@
 }
 
 .lane.is-flip7 .track {
-  box-shadow: 0 0 0 2px var(--gold);
+  box-shadow: 0 0 0 2px var(--yellow);
 }
 
 .is-roomy .lane {
-  padding: 13px 0;
+  padding: 12px 0 11px;
 }
 
 .is-roomy .lane-name {
   font-size: 19px;
 }
 
+@media (max-width: 340px) {
+  .is-roomy .lane-name {
+    font-size: 17px;
+  }
+}
+
 .is-roomy .lane-total {
-  font-size: 34px;
+  font-size: 42px;
 }
 
 .is-tight .lane {
@@ -596,22 +674,22 @@
 }
 
 .is-tight .lane-top {
-  min-height: 22px;
+  min-height: 24px;
 }
 
 .is-tight .lane-total {
-  font-size: 25px;
+  font-size: 31px;
 }
 
-/* The score sheet is the one sheet of paper on the table. */
+/* The score sheet is a page from the box: a line for each person, a column for each round. Names and totals
+   stay where they are while the rounds between them scroll. */
 
 .score-sheet {
-  position: relative;
+  padding: 5px;
+}
+
+.sheet-scroll {
   overflow-x: auto;
-  border-radius: 16px;
-  background: var(--cream);
-  color: var(--ink);
-  box-shadow: 0 8px 26px #0000004d;
 }
 
 .score-sheet table {
@@ -622,57 +700,70 @@
 
 .score-sheet th,
 .score-sheet td {
-  min-width: 74px;
+  min-width: 52px;
   padding: 0;
-  box-shadow: inset 1px 0 0 #16302f1c;
+  border-left: 1.5px solid #2e319226;
   text-align: center;
 }
 
-.score-sheet tr > :first-child {
+.score-sheet tr > :first-child,
+.score-sheet tr > :last-child {
   position: sticky;
   z-index: 1;
+  background: var(--cream);
+}
+
+.score-sheet tr > :first-child {
   left: 0;
-  width: 36px;
-  min-width: 36px;
-  background: #f7e7c0;
-  box-shadow: none;
-  color: var(--ink-dim);
-  font-size: 14px;
-  font-weight: 700;
+  border-left: 0;
+  border-right: 2.5px solid var(--ink);
+}
+
+.score-sheet tr > :nth-child(2) {
+  border-left: 0;
+}
+
+.score-sheet tr > :last-child {
+  right: 0;
+  min-width: 68px;
+  padding-inline: 5px;
+  border-left: 2.5px solid var(--ink);
 }
 
 .score-sheet thead th {
-  padding: 12px 6px 9px;
+  height: 33px;
+  padding: 4px 6px 0;
   border-bottom: 2.5px solid var(--ink);
-}
-
-.score-sheet thead .avatar {
-  display: grid;
-  margin: 0 auto 4px;
-}
-
-.score-sheet thead .is-winner {
-  background: #ffc53d4d;
-}
-
-.sheet-name {
-  display: block;
-  max-width: 96px;
-  margin: 0 auto;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.score-sheet tbody tr:nth-child(even) td {
-  background: #16302f0a;
+  color: var(--ink-dim);
+  font: 900 19px/1 var(--display);
+  letter-spacing: 0.04em;
 }
 
 .score-sheet tbody tr + tr > * {
-  border-top: 1px solid #16302f1c;
+  border-top: 1.5px solid #2e319226;
+}
+
+.sheet-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 5px 5px 3px;
+}
+
+/* Room for the crown. */
+.is-winner .sheet-person {
+  padding-top: 14px;
+}
+
+.sheet-name {
+  max-width: 80px;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cell {
@@ -682,28 +773,29 @@
   justify-content: center;
   gap: 2px;
   width: 100%;
-  min-height: 48px;
-  padding: 4px;
+  min-height: 62px;
+  padding: 5px 4px 4px;
 }
 
-button.cell:focus-visible {
-  outline-color: var(--ink);
+.cell:focus-visible,
+.sheet-scroll:focus-visible {
   outline-offset: -3px;
 }
 
 .cell-points {
   position: relative;
-  font: 900 20px/1 var(--display);
+  padding-top: 0.12em;
+  font: 900 27px/0.95 var(--display);
 }
 
 .cell-edited {
   position: absolute;
-  top: 0;
+  top: 1px;
   right: -9px;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--bust-ink);
+  background: var(--red-deep);
 }
 
 .cell-empty {
@@ -711,7 +803,7 @@ button.cell:focus-visible {
 }
 
 .cell .tag {
-  font-size: 11px;
+  font-size: 13.5px;
 }
 
 .cell.is-waiting {
@@ -719,36 +811,48 @@ button.cell:focus-visible {
   font-weight: 800;
 }
 
-.score-sheet .is-open td {
-  background: #ffc53d24 !important;
+.score-sheet .is-open {
+  background: #fbecab;
 }
 
-.score-sheet tfoot td,
-.score-sheet tfoot th {
-  padding: 9px 4px 11px;
-  border-top: 2.5px solid var(--ink);
-}
-
-.score-sheet tfoot .is-best {
-  background: var(--gold);
+.score-sheet tr > .is-best {
+  background: var(--yellow);
 }
 
 .sheet-total {
   display: block;
-  font: 900 26px/1 var(--display);
+  padding-top: 0.12em;
+  font: 900 34px/0.95 var(--display);
 }
 
 .sheet-left {
   display: block;
-  margin-top: 3px;
-  color: #4a584f;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .sheet-hint {
-  margin-top: 10px;
+  margin-top: 12px;
   font-size: 14px;
+}
+
+/* Names are written out where the rounds leave room for it. */
+@media (min-width: 600px) {
+  .score-sheet tr > :first-child {
+    min-width: 104px;
+  }
+
+  .sheet-person {
+    display: grid;
+    grid-template-columns: minmax(0, max-content);
+    justify-content: center;
+    justify-items: center;
+  }
+
+  .sheet-name {
+    max-width: 100%;
+  }
 }
 
 /* One view at a time on phones, both on big screens. */
@@ -766,7 +870,11 @@ button.cell:focus-visible {
 .hand-title {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
+}
+
+.hand-title > .avatar {
+  margin: -3px 0 -1px -4px;
 }
 
 .hand-title > span:last-child {
@@ -777,19 +885,22 @@ button.cell:focus-visible {
 
 .hand-title small {
   display: block;
-  margin-top: 2px;
-  color: var(--dim);
-  font: 500 14px/1.2 var(--text);
+  color: var(--ink-dim);
+  font: 600 14px/1.15 var(--text);
   letter-spacing: 0;
 }
 
+/* The sum of a hand, the way the rulebook writes it: cards in a row, and what they are worth at the end. */
 .tally {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: #0000003d;
+  gap: 10px;
+  padding: 11px 14px 8px;
+}
+
+.tally.is-full {
+  background: var(--yellow);
+  box-shadow: inset 0 0 0 3px var(--yellow), inset 0 0 0 4.5px var(--red);
 }
 
 .tally-cards {
@@ -801,51 +912,44 @@ button.cell:focus-visible {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
-  max-width: 270px;
+  max-width: 262px;
 }
 
 .slot {
-  height: 42px;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1.5px #ffffff26;
+  aspect-ratio: 2 / 3;
+  border: 1.5px dashed #2e319266;
+  border-radius: 3px;
 }
 
-.slot.card {
-  width: auto;
-  height: 42px;
-  border-radius: 6px;
-  box-shadow: 0 2px 4px #0006;
-  font-size: 21px;
-  letter-spacing: -0.04em;
+.slot .card {
+  --w: auto;
+  margin: -1.5px;
   animation: pop 0.22s var(--bounce);
 }
 
-.slot.card::after {
-  display: none;
-}
-
-.slots.is-full .slot {
-  background: #ffe08f;
+.slot.is-held {
+  border-color: transparent;
 }
 
 .tally-sum {
   min-height: 20px;
-  margin-top: 7px;
-  color: var(--dim);
+  margin-top: 6px;
   font-size: 14px;
+  font-weight: 600;
   line-height: 20px;
   text-wrap: wrap;
 }
 
 .tally-score {
   flex: none;
-  min-width: 72px;
-  font: 900 46px/1 var(--display);
+  min-width: 70px;
+  padding-top: 0.1em;
+  font: 900 60px/0.9 var(--display);
   text-align: right;
 }
 
 .tally-score.is-bust {
-  color: var(--bust);
+  color: var(--red-deep);
 }
 
 .hand-sheet .sheet-body > * + * {
@@ -861,10 +965,12 @@ button.cell:focus-visible {
 
 .deck .flip {
   grid-column: span 2;
-  height: clamp(58px, 9.4vh, 78px);
   margin: 0 3px;
-  font: 900 27px/1 var(--display);
-  letter-spacing: -0.04em;
+  border-radius: 5px;
+}
+
+.deck .card {
+  --w: auto;
 }
 
 /* Thirteen numbers: the second row of six sits in the middle. */
@@ -872,7 +978,8 @@ button.cell:focus-visible {
   grid-column: 2 / span 2;
 }
 
-.deck .flip:active {
+.deck .flip:active,
+.mod:active {
   transform: scale(0.94);
 }
 
@@ -880,10 +987,17 @@ button.cell:focus-visible {
   opacity: 0.35;
 }
 
+/* Two of the same card. */
 .flip-up small {
   position: absolute;
-  bottom: 6px;
-  font: 800 12px/1 var(--text);
+  right: -4px;
+  bottom: -4px;
+  padding: 3px 5px 1px;
+  border: 1.5px solid var(--night);
+  border-radius: 3px;
+  background: var(--yellow);
+  color: var(--ink);
+  font: 900 16px/1 var(--display);
 }
 
 .mods {
@@ -892,28 +1006,38 @@ button.cell:focus-visible {
   gap: 6px;
 }
 
+/* Modifiers lie on their side, so they stay low and their numbers large. */
 .mod {
   height: 46px;
-  border-radius: 23px;
-  background: #0a3130;
-  color: #ffdd8c;
-  box-shadow: inset 0 0 0 1.5px var(--line);
-  font: 900 18px/1 var(--display);
-  transition: background-color 0.12s;
+  border-radius: 6px;
 }
 
-.mod.is-minus {
-  color: #d6c4ff;
+.mod .flip-down,
+.mod .flip-up {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 2px solid var(--night);
+  border-radius: 5px;
 }
 
-.mod[aria-pressed='true'] {
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 2px 6px #00000059;
+.mod .flip-down {
+  background: radial-gradient(#2b6fae, #2b3795 85%);
+  box-shadow: inset 0 0 0 2px #2b4a9f, inset 0 0 0 3.5px var(--yellow);
 }
 
-.mod.is-minus[aria-pressed='true'] {
-  background: #cbb3ff;
+.mod .flip-up {
+  background: radial-gradient(#fbbd5c, #f9a726 80%);
+  box-shadow: inset 0 0 0 2px #f9a726, inset 0 0 0 3.5px var(--yellow);
+}
+
+.mod.is-minus .flip-up {
+  background: radial-gradient(#f77d76, #f14946 80%);
+  box-shadow: inset 0 0 0 2px #f14946, inset 0 0 0 3.5px var(--yellow);
+}
+
+.mod .numeral {
+  height: 29px;
 }
 
 .flip7-banner {
@@ -921,26 +1045,30 @@ button.cell:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 48px;
-  padding: 0 14px;
-  border-radius: 14px;
-  background: var(--gold);
-  color: var(--ink);
+  min-height: 50px;
+  padding: 2px 14px 0;
+  border: 2.5px solid var(--night);
+  border-radius: 7px;
+  background: var(--red-deep);
+  box-shadow: inset 0 0 0 2px var(--red-deep), inset 0 0 0 3.5px var(--yellow);
   font-weight: 700;
   animation: pop 0.3s var(--bounce);
 }
 
 .flip7-banner strong {
-  font: 900 22px/1 var(--display);
+  padding-top: 0.1em;
+  color: var(--yellow);
+  font: 900 30px/1 var(--display);
+  letter-spacing: 0.05em;
 }
 
 .strike select {
   max-width: 215px;
   min-height: 36px;
-  padding: 0 30px 0 11px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2316302f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.500 4.500 4.500-4.500'/%3E%3C/svg%3E") no-repeat right 11px center;
+  padding: 2px 32px 0 11px;
+  border: 2px solid var(--night);
+  border-radius: 5px;
+  background: var(--cream) url('./art/open.svg?inline') no-repeat right 10px center;
   color: var(--ink);
   appearance: none;
   -webkit-appearance: none;
@@ -956,12 +1084,13 @@ button.cell:focus-visible {
 
 .hand-actions .chip:not(.is-icon) {
   flex: 1 1 auto;
-  padding: 0 8px;
-  font-size: 15px;
+  gap: 5px;
+  padding-inline: 5px;
+  letter-spacing: 0.03em;
 }
 
 /* The narrowest phones have no room for the pictures. */
-@media (max-width: 374px) {
+@media (max-width: 340px) {
   .hand-actions .chip:not(.is-icon) .icon {
     display: none;
   }
@@ -979,13 +1108,14 @@ button.cell:focus-visible {
 }
 
 .typed-input {
-  min-height: 72px;
-  font: 900 40px/1 var(--display);
+  min-height: 76px;
+  padding-top: 8px;
+  font: 900 56px/1 var(--display);
   text-align: center;
 }
 
 .typed .chip {
-  min-height: 72px;
+  min-height: 76px;
 }
 
 .hand-view {
@@ -996,19 +1126,26 @@ button.cell:focus-visible {
   text-align: center;
 }
 
+/* Seven to a row. */
 .hand-view-cards {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
+  width: 100%;
 }
 
 .hand-view-cards .card {
-  --w: 44px;
+  --w: calc((100% - 36px) / 7);
+  max-width: 54px;
 }
 
 .hand-view .tally-score {
   text-align: center;
+}
+
+.hand-view .tally-score.is-bust {
+  color: var(--red-soft);
 }
 
 .hand-view-sum {
@@ -1026,25 +1163,22 @@ button.cell:focus-visible {
   animation: moment 3.2s both;
 }
 
-.flip7-moment p {
-  padding: 20px 34px 24px;
-  border-radius: 24px;
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 7px 0 var(--gold-edge), 0 24px 70px #0009;
-  text-align: center;
-  transform: rotate(-3deg);
+.flip7-moment .sign {
+  --largest: 96px;
+  width: 100%;
+  margin: 0;
+  font: 900 38px/1 var(--display);
   animation: stamp 0.5s var(--bounce) backwards;
 }
 
-.flip7-moment span {
-  display: block;
-  font-size: 20px;
-  font-weight: 700;
+.flip7-moment p {
+  width: 100%;
 }
 
-.flip7-moment strong {
-  font: 900 46px/1 var(--display);
+/* Never larger than the name above it. */
+.flip7-moment .sign-ribbon {
+  margin-top: -6px;
+  font-size: clamp(27px, 130vw / var(--letters), 38px);
 }
 
 @keyframes stamp {
@@ -1056,44 +1190,89 @@ button.cell:focus-visible {
   100% { opacity: 0; }
 }
 
-/* The end */
+/* It leaves the page by itself, so without motion it just stays until then. */
+@media (prefers-reduced-motion: reduce) {
+  .flip7-moment {
+    animation: none;
+  }
+}
+
+/* The end: the winner in front of a fan of cards, like the ones at the sides of a printed card. */
 
 .winners {
-  position: relative;
-  isolation: isolate;
-  padding: 34px 0 26px;
+  --largest: 54px;
+  --crest: 80px;
+  --face: var(--crest);
+  padding: calc(var(--crest) * 0.78) 0 20px;
   text-align: center;
 }
 
-/* Rays behind the winner and the start page. */
-.winners::before,
-.hero::before {
-  content: '';
+.winners.is-shared {
+  --face: 64px;
+}
+
+.winners-people {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+}
+
+.winners-people .avatar {
+  --size: var(--face) !important;
+}
+
+/* A point in the middle of the face, for the cards to turn around. */
+.winners .fan {
   position: absolute;
   z-index: -1;
-  top: 50%;
+  bottom: calc(var(--face) / 2);
   left: 50%;
-  width: 100vw;
-  height: 620px;
-  background: repeating-conic-gradient(from 3.75deg at 50% 50%, #ffffff12 0 7.5deg, #ffffff00 7.500deg 15deg);
-  transform: translate(-50%, -50%);
-  -webkit-mask-image: radial-gradient(310px circle, #000 15%, transparent);
-  mask-image: radial-gradient(310px circle, #000 15%, transparent);
+  padding: 0;
+  transform: none;
 }
 
-.winners h1 {
-  margin-top: 14px;
-  font-size: clamp(34px, 11vw, 52px);
-  overflow-wrap: anywhere;
+.winners .fan .card {
+  --from: calc(var(--crest) * 0.42);
+  --w: calc(var(--crest) * 0.46);
+  position: absolute;
+  bottom: var(--from);
+  transform: rotate(calc(var(--i) * 21deg));
+  transform-origin: 50% calc(100% + var(--from));
 }
 
-.winners p {
-  margin-top: 8px;
+.winners .sign {
+  margin-top: -8px;
 }
 
-.winners.is-new .winners-card { animation: stamp 0.6s var(--bounce) backwards; }
-.winners.is-new h1 { animation: rise 0.5s 0.25s backwards; }
-.winners.is-new p { animation: rise 0.5s 0.4s backwards; }
+.winners .sign-ribbon {
+  margin-top: -5px;
+  font-size: 27px;
+}
+
+.winners > p {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.winners.is-new .winners-people { animation: stamp 0.6s var(--bounce) backwards; }
+.winners.is-new .sign { animation: rise 0.5s 0.25s backwards; }
+.winners.is-new > p { animation: rise 0.5s 0.4s backwards; }
+
+@media (min-width: 760px) {
+  .winners {
+    --largest: 74px;
+    --crest: 112px;
+  }
+
+  .winners.is-shared {
+    --face: 88px;
+  }
+
+  .winners .sign-ribbon {
+    font-size: 34px;
+  }
+}
 
 .finish-columns {
   display: grid;
@@ -1107,7 +1286,8 @@ button.cell:focus-visible {
 
 .awards {
   display: grid;
-  margin-top: 18px;
+  margin-top: 22px;
+  padding: 5px;
 }
 
 .awards li {
@@ -1115,13 +1295,21 @@ button.cell:focus-visible {
   align-items: center;
   gap: 12px;
   min-height: 58px;
-  border-top: 1px solid #ffffff1a;
+  padding: 4px 10px 2px 8px;
+}
+
+.awards li + li {
+  border-top: 1.5px solid #2e319226;
 }
 
 .awards small,
 .awards strong {
   display: block;
   line-height: 1.3;
+}
+
+.awards strong {
+  font-weight: 800;
 }
 
 .awards small,
@@ -1137,7 +1325,7 @@ button.cell:focus-visible {
 
 .finish-share {
   display: grid;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 /* At the door */
@@ -1153,8 +1341,16 @@ button.cell:focus-visible {
   margin-bottom: 26px;
 }
 
+.join-head .table-sign {
+  width: fit-content;
+  max-width: calc(100% + var(--pad) + 6px);
+  margin-bottom: 18px;
+  padding-block: 4px 2px;
+}
+
 .join-head h1 {
-  margin: 18px 0 14px;
+  padding: 0.24em 0 0.1em;
+  font-size: 34px;
   overflow-wrap: anywhere;
 }
 
@@ -1162,7 +1358,6 @@ button.cell:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--dim);
 }
 
 .join-known {
@@ -1174,11 +1369,12 @@ button.cell:focus-visible {
 
 .join-name {
   margin-bottom: 14px;
-  font: 900 30px/1.1 var(--display);
+  font: 900 40px/1 var(--display);
+  letter-spacing: 0.03em;
 }
 
 .join-return h2 {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 .join-return .button {
@@ -1205,8 +1401,20 @@ button.cell:focus-visible {
     padding: 20px 0 14px;
   }
 
+  .table-sign {
+    margin-left: 0;
+  }
+
+  .table-sign > a {
+    height: 68px;
+  }
+
   .table-title h1 {
-    font-size: 32px;
+    font-size: 36px;
+  }
+
+  .table-title p {
+    font-size: 15px;
   }
 
   .view-switch {
@@ -1216,7 +1424,7 @@ button.cell:focus-visible {
   .play-columns,
   .finish-columns {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: 48px;
     align-items: start;
     padding-top: 10px;
@@ -1253,19 +1461,19 @@ button.cell:focus-visible {
   }
 
   .race {
-    --face: 54px;
+    --face: 56px;
     --bar: 24px;
     --gap: 16px;
-    --side: 88px;
+    --side: 92px;
   }
 
   .race.is-roomy {
-    --face: 74px;
+    --face: 78px;
     --bar: 34px;
   }
 
   .race.is-tight {
-    --face: 42px;
+    --face: 44px;
     --bar: 18px;
   }
 
@@ -1275,15 +1483,41 @@ button.cell:focus-visible {
   }
 
   .lane-total {
-    font-size: 36px;
+    font-size: 46px;
   }
 
   .is-roomy .lane-total {
-    font-size: 44px;
+    font-size: 56px;
   }
 
   .is-tight .lane-total {
-    font-size: 30px;
+    font-size: 38px;
+  }
+
+  .score-sheet th,
+  .score-sheet td {
+    min-width: 62px;
+  }
+
+  .score-sheet tr > :last-child {
+    min-width: 84px;
+  }
+
+  .score-sheet tr > :first-child {
+    min-width: clamp(154px, 14.5vw, 200px);
+  }
+
+  .sheet-person {
+    grid-template-columns: auto minmax(0, max-content);
+    align-items: center;
+    justify-content: start;
+    gap: 9px;
+    padding: 0 12px 0 7px;
+  }
+
+  .sheet-name {
+    padding-top: 2px;
+    font-size: 16px;
   }
 
   .lobby-columns {
@@ -1297,13 +1531,13 @@ button.cell:focus-visible {
     grid-row: 1 / 3;
   }
 
-  .lobby .code-sign {
-    padding: 18px 22px 22px;
+  .lobby h2 {
+    margin-left: 0;
   }
 
   .lobby .code-sign h2 {
-    margin-bottom: 14px;
-    font-size: 30px;
+    margin-bottom: 16px;
+    font-size: 32px;
   }
 
   .lobby .invite-ways {

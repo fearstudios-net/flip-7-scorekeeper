@@ -19,7 +19,7 @@
 }
 
 .page > h1 {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .page > * + section,
@@ -28,41 +28,41 @@
 }
 
 .page h2 {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .page h2 small {
   margin-left: 6px;
-  color: var(--dim);
-  font: 500 14px var(--text);
+  color: var(--ink-dim);
+  font: 600 14px/1 var(--text);
   letter-spacing: 0;
 }
 
+/* The tabs lie on a strip of yellow ribbon. */
 .tabs {
+  --strip: var(--night) 0 2px, var(--yellow) 2px 7px, var(--night) 7px;
   position: sticky;
   z-index: 20;
   bottom: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 6px 8px calc(6px + var(--safe-bottom));
-  background: #082e2d;
-  box-shadow: 0 -1px 0 #ffffff1a;
+  padding: 11px 8px calc(4px + var(--safe-bottom));
+  background: linear-gradient(var(--strip));
 }
 
 .tabs a {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 3px;
+  gap: 4px;
   min-height: 50px;
-  border-radius: 14px;
   color: var(--dim);
-  font-size: 12px;
-  font-weight: 700;
+  font: 900 16px/1 var(--display);
+  letter-spacing: 0.06em;
 }
 
 .tabs a[aria-current] {
-  color: var(--gold);
+  color: var(--yellow);
 }
 
 .page-head {
@@ -70,6 +70,7 @@
   align-items: center;
   gap: 12px;
   color: var(--dim);
+  font-weight: 600;
 }
 
 .filters {
@@ -91,6 +92,10 @@
   text-align: center;
 }
 
+.empty > .icon {
+  color: var(--yellow);
+}
+
 .empty p {
   max-width: 300px;
 }
@@ -105,51 +110,73 @@
   text-align: center;
 }
 
-/* Start page */
+.no-game > h1 {
+  margin: 0;
+}
+
+/* Start page: the back of a card. */
+
+.home {
+  --pad: 28px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(24px + var(--safe-top));
+  padding-bottom: 32px;
+}
+
+/* Room to spare goes around them. */
+.home > .hero,
+.home > .home-start {
+  margin-block: auto;
+}
+
+.home::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(7px + var(--safe-top)) 7px 7px;
+  border: 0 solid transparent;
+  border-image: url('./art/frame.svg?inline') 189 / 46px;
+  pointer-events: none;
+}
 
 .hero {
-  position: relative;
-  isolation: isolate;
-  padding-top: 8px;
   text-align: center;
 }
 
-.hero::before {
-  top: 100px;
+.hero .sign {
+  position: relative;
+  margin-top: -13px;
 }
 
-.hero h1 {
-  font-size: clamp(36px, 11.4vw, 54px);
+.hero .sign-ribbon {
+  margin-top: -7px;
+  font-size: 34px;
 }
 
 .hero p {
-  max-width: 330px;
-  margin: 10px auto 0;
-  color: var(--dim);
-  line-height: 1.4;
+  max-width: 320px;
+  margin: 14px auto 0;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
+/* Seven cards, spread wide enough to read every number. */
 .fan {
   display: flex;
   justify-content: center;
-  height: 124px;
-  padding-top: 8px;
+  padding-top: 12px;
+  transform: rotate(-7deg);
 }
 
-/* Spread wide enough to read every number. */
 .fan .card {
-  --w: min(62px, 16.5vw);
-  padding-right: 9px;
+  --w: min(66px, 15.5vw);
   margin-inline: calc(var(--w) / -2);
-  font-size: calc(var(--w) * 0.56);
-  letter-spacing: -0.03em;
-  transform: rotate(calc(var(--i) * 5deg));
-  transform-origin: 50% 600%;
+  box-shadow: 0 0 0 1px var(--night);
+  transform: rotate(calc(var(--i) * 4.5deg));
+  transform-origin: 50% 560%;
   animation: fan 0.7s calc(0.12s + (var(--i) + 3) * 45ms) var(--bounce) backwards;
-}
-
-.fan .card:last-child {
-  padding-right: 0;
 }
 
 @keyframes fan {
@@ -157,18 +184,18 @@
 }
 
 .home-start {
-  margin-top: 24px;
+  padding-top: 16px;
 }
 
-.home-start h2 {
-  text-align: center;
+.has-tables .home-start {
+  padding-top: 28px;
 }
 
 .home-or {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 14px 0;
+  margin: 10px 0 9px;
   color: var(--dim);
   font-weight: 600;
 }
@@ -177,8 +204,8 @@
 .home-or::after {
   content: '';
   flex: 1;
-  height: 1px;
-  background: #ffffff24;
+  height: 1.5px;
+  background: #ffffff2e;
 }
 
 .has-tables .hero {
@@ -187,29 +214,23 @@
 
 .table-row {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .table-row + .table-row {
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .table-row > a {
-  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 14px 12px;
   align-items: center;
   padding: 16px 16px 20px;
-  border-radius: 22px;
-  background: var(--lift);
-  box-shadow: inset 0 1px 0 #ffffff24;
 }
 
 .table-row strong {
-  font: 900 22px/1.15 var(--display);
+  font: 900 27px/1.1 var(--display);
+  letter-spacing: 0.03em;
 }
 
 .table-row .button {
@@ -218,9 +239,8 @@
 
 .table-row .round-button {
   position: absolute;
-  top: -8px;
-  right: -8px;
-  background: var(--deep);
+  top: -10px;
+  right: -10px;
 }
 
 .code-field {
@@ -247,21 +267,21 @@
 .code-slots {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
 }
 
+/* Smaller where five of them would run over the frame of the page. */
 .code-slots .flip {
-  width: 54px;
-  height: 74px;
-  font: 900 36px/1 var(--display);
+  --w: min(54px, 18.5vw - 14px);
+  border-radius: 5px;
 }
 
-.code-slots .flip-down {
-  background: #0a3130 repeating-linear-gradient(45deg, #ffffff0d 0 2px, transparent 2px 8px);
+.code-slots .card {
+  box-shadow: 0 3px 0 var(--night);
 }
 
-.code-field:focus-within .is-next .flip-down {
-  box-shadow: inset 0 0 0 3px var(--gold);
+.code-field:focus-within .is-next .card.is-back {
+  box-shadow: 0 0 0 3px var(--yellow), 0 3px 0 3px var(--night);
 }
 
 .code-field.is-wrong .code-slots {
@@ -269,6 +289,7 @@
 }
 
 .code-input .field-problem {
+  margin: 12px auto 0;
   text-align: center;
 }
 
@@ -289,38 +310,45 @@
 
 .league {
   margin-top: 16px;
+  padding: 5px;
 }
 
 .players .options + .options {
   margin-top: 10px;
 }
 
-.league-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 26px 40px minmax(0, 1fr) auto;
-  gap: 4px 12px;
-  align-items: center;
-  padding: 10px 0;
+.league li + li {
+  border-top: 1.5px solid #2e319226;
 }
 
-.league-row.is-mine::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 2px -8px;
-  border-radius: 16px;
-  background: #ffffff12;
+.league-row {
+  display: grid;
+  grid-template-columns: 26px 40px minmax(0, 1fr) auto;
+  gap: 4px 11px;
+  align-items: center;
+  padding: 11px 9px 10px 6px;
+}
+
+.league-row.is-mine {
+  background: #fbecab;
+}
+
+.league-row:focus-visible,
+.rival:focus-visible {
+  outline-offset: -3px;
 }
 
 .league-place {
-  color: var(--dim);
+  padding: 5px 0 2px;
+  border: 2px solid transparent;
+  border-radius: 3px;
   font: 900 22px/1 var(--display);
   text-align: center;
 }
 
 .league-place.is-first {
-  color: var(--gold);
+  border-color: var(--night);
+  background: var(--yellow);
 }
 
 .league-row > .avatar,
@@ -338,7 +366,7 @@
 .league-name strong {
   overflow: hidden;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -349,22 +377,25 @@
 }
 
 .league-value {
-  font: 900 24px/1 var(--display);
+  padding-top: 0.12em;
+  font: 900 28px/1 var(--display);
+  letter-spacing: 0.02em;
 }
 
 .league-bar {
   grid-column: 3 / 5;
-  height: 10px;
+  height: 12px;
   overflow: hidden;
-  border-radius: 5px;
-  background: #0000003d;
+  border: 2px solid var(--night);
+  border-radius: 3px;
+  background: #2e31921f;
 }
 
 .league-bar span {
   display: block;
   height: 100%;
-  border-radius: 5px;
   background: var(--own);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 50%, 100% 100%, 0 100%);
   transition: width 0.4s;
 }
 
@@ -377,12 +408,9 @@
 .records a {
   display: grid;
   grid-template-rows: auto auto 1fr;
-  gap: 8px;
+  gap: 7px;
   height: 100%;
   padding: 14px;
-  border-radius: 18px;
-  background: var(--cream);
-  color: var(--ink);
 }
 
 .record-title {
@@ -393,7 +421,7 @@
 }
 
 .record-value {
-  font: 900 34px/1 var(--display);
+  font: 900 44px/0.9 var(--display);
 }
 
 .record-value small {
@@ -407,7 +435,7 @@
   gap: 8px;
   min-width: 0;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.2;
 }
 
@@ -427,21 +455,46 @@
 .person-head {
   display: grid;
   justify-items: center;
-  gap: 10px;
   margin-bottom: 20px;
   text-align: center;
+}
+
+.person-head .avatar {
+  z-index: 1;
+}
+
+.person-head h1 {
+  margin-top: -10px;
+  overflow-wrap: anywhere;
+}
+
+.person-head p {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.person-head p:empty {
+  display: none;
 }
 
 .person .options {
   margin-bottom: 12px;
 }
 
+.rivals {
+  padding: 5px;
+}
+
+.rivals li + li {
+  border-top: 1.5px solid #2e319226;
+}
+
 .rival {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
-  gap: 7px 12px;
+  gap: 6px 12px;
   align-items: center;
-  padding: 11px 0;
+  padding: 11px 9px 10px;
 }
 
 .rival > .avatar {
@@ -457,7 +510,7 @@
 
 .rival-text strong {
   overflow: hidden;
-  font-weight: 700;
+  font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -470,9 +523,11 @@
 .rival-bar {
   display: flex;
   gap: 2px;
-  height: 10px;
+  height: 14px;
   overflow: hidden;
-  border-radius: 5px;
+  border: 2px solid var(--night);
+  border-radius: 3px;
+  background: var(--night);
 }
 
 .rival-bar span {
@@ -481,7 +536,7 @@
 }
 
 .rival-bar .is-level {
-  background: #ffffff3d;
+  background: #c9c8c4;
 }
 
 .you > .button {
@@ -497,7 +552,7 @@
 
 .you .menu {
   margin-top: 30px;
-  border-top: 1px solid #ffffff1a;
+  border-top: 1.5px solid #ffffff2e;
 }
 
 .small-print {
@@ -517,22 +572,42 @@
     padding-top: 36px;
   }
 
+  .shell > .home {
+    margin-block: 24px;
+    padding-top: 44px;
+    padding-bottom: 48px;
+    --pad: 60px;
+  }
+
+  .home::before {
+    inset: 0;
+  }
+
   .tabs {
     top: 0;
     bottom: auto;
     grid-template-columns: repeat(4, auto);
     justify-content: center;
     gap: 6px;
-    padding: 10px;
+    padding: 8px 10px 14px;
+    background: linear-gradient(0deg, var(--strip));
   }
 
   .tabs a {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     min-height: 44px;
     padding: 0 18px;
-    font-size: 16px;
+    font-size: 21px;
+  }
+
+  .fan .card {
+    --w: 88px;
+  }
+
+  .hero .sign {
+    margin-top: -20px;
   }
 
   .game {
@@ -545,8 +620,6 @@
   }
 
   .code-slots .flip {
-    width: 64px;
-    height: 88px;
-    font-size: 42px;
+    --w: 68px;
   }
 }

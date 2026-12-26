@@ -1,47 +1,50 @@
-/* A dark felt table with cream cards on it. */
+/* The look of the printed game: blue like the back of a card, cream paper on top of it, yellow ribbon,
+   and a navy line around everything. */
 :root {
   color-scheme: dark;
 
-  --deep: #062524;
-  --felt: #0c3b3a;
-  --lift: #13504d;
-  --raise: #1a605c;
-  --line: #2a736d;
-  --cream: #fff3d6;
-  --dim: #a9c9c0;
-  --ink: #16302f;
-  --ink-dim: #5b6a5f;
-  --gold: #ffc53d;
-  --gold-edge: #bf8200;
-  --bust: #ff7d6b;
-  --bust-ink: #c9301f;
-  --ice: #8fdcff;
-  --ice-ink: #0f5f8a;
+  /* Every outline, and text on paper. */
+  --ink: #2e3192;
+  --ink-dim: #5a5da3;
+  --night: #1b1d60;
+  --field: #28348f;
+  --glow: #2262a0;
+  --cream: #fef8d3;
+  --dim: #dbe3fc;
+  --yellow: #fade35;
+  --red: #f14946;
+  /* Red under small cream text, and small red text on blue. */
+  --red-deep: #d42a2c;
+  --red-soft: #ffd0ca;
+  --ice: #8fdfe6;
 
-  --of-coral: #ff8466;
-  --of-sky: #63c8ff;
-  --of-gold: #ffcb45;
-  --of-violet: #a98bff;
-  --of-lime: #b5dd4c;
-  --of-pink: #ff8fc7;
-  --of-orange: #ffa04d;
-  --of-blue: #7ba2ff;
-  --of-mint: #5fe0b8;
-  --of-red: #ff6b6b;
-  --of-sand: #e2c79a;
-  --of-lilac: #d7a6ff;
+  --of-coral: #f4705c;
+  --of-sky: #5cc4ee;
+  --of-gold: #fade35;
+  --of-violet: #a795ee;
+  --of-lime: #c5dc2e;
+  --of-pink: #f58cc0;
+  --of-orange: #f9a033;
+  --of-blue: #7da6ee;
+  --of-mint: #5fd6b9;
+  --of-red: #f0343a;
+  --of-sand: #d9c39c;
+  --of-lilac: #d9a9f2;
 
-  /* Caprasimo has no minus sign. Asking for weight 900 without faking it leaves its letters as they
-     are, and borrows a minus from Figtree that is just as heavy. */
-  --display: 'Caprasimo', 'Figtree Variable', Georgia, serif;
-  --text: 'Figtree Variable', system-ui, -apple-system, sans-serif;
+  /* Bebas Neue has one weight and no small letters. Asking for weight 900 without faking it leaves it as
+     it is, and keeps names bold that are written in letters it does not have. */
+  --display: 'Bebas Neue', 'Overpass Variable', system-ui, sans-serif;
+  --text: 'Overpass Variable', system-ui, -apple-system, sans-serif;
 
   --pad: 16px;
   /* What is behind things that float over a scrolling page. */
-  --behind: #0a3231;
+  --behind: var(--field);
   --bounce: cubic-bezier(0.3, 1.4, 0.5, 1);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* The ring around whatever the keyboard is on. Paper needs a darker one than the blue. */
+  --focus: var(--yellow);
 }
 
 .of-coral { --own: var(--of-coral); }
@@ -65,7 +68,7 @@
 }
 
 html {
-  background: var(--felt);
+  background: var(--field);
   color: var(--cream);
   font: 500 16px/1.4 var(--text);
   -webkit-text-size-adjust: 100%;
@@ -83,24 +86,160 @@ body {
   overflow: hidden;
 }
 
-/* A fixed layer of its own, because phones redraw fixed backgrounds badly. */
-body::before {
+/* Fixed layers of their own, because phones redraw fixed backgrounds badly. The second one is the grain,
+   dense in the middle and gone towards the edges. */
+body::before,
+body::after {
   content: '';
   position: fixed;
-  z-index: -1;
+  z-index: -2;
   inset: 0;
-  background: radial-gradient(130% 60% at 50% 0, #15534f 0, var(--felt) 60%, #092f2e 100%);
+  background: radial-gradient(110% 72% at 50% 34%, var(--glow), var(--field));
+}
+
+body::after {
+  z-index: -1;
+  background: url('./art/grain.png') 0 0 / 160px;
+  opacity: 0.42;
+  -webkit-mask-image: radial-gradient(96% 62% at 50% 34%, #000, transparent);
+  mask-image: radial-gradient(96% 62% at 50% 34%, #000, transparent);
 }
 
 h1,
 h2 {
-  font: 900 34px/1.05 var(--display);
-  letter-spacing: -0.01em;
+  font: 900 38px/1 var(--display);
+  letter-spacing: 0.03em;
   text-wrap: balance;
 }
 
 h2 {
-  font-size: 21px;
+  font-size: 23px;
+}
+
+/* Paper, with a thin yellow line printed inside its edge. What is on it is written in ink. */
+.paper,
+.rows,
+.numbers,
+.tally,
+.score-sheet,
+.toast,
+.seats,
+.league,
+.rivals,
+.awards {
+  --dim: var(--ink-dim);
+  --focus: var(--ink);
+  --behind: var(--cream);
+  border: 2.5px solid var(--night);
+  border-radius: 7px;
+  background: var(--cream);
+  box-shadow: inset 0 0 0 3px var(--cream), inset 0 0 0 4.5px var(--yellow);
+  color: var(--ink);
+}
+
+/* Letters like the ones on the box: yellow, with a navy, a red and another navy line around them, standing
+   out from the paper. The same words are drawn three times, one under the other. */
+.lettering {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  color: var(--red);
+  -webkit-text-stroke: 0.115em var(--red);
+  stroke-linejoin: round;
+}
+
+.lettering::before,
+.lettering::after {
+  content: attr(data-text);
+  /* Drawn, but not read out twice. */
+  content: attr(data-text) / '';
+  position: absolute;
+  inset: 0;
+}
+
+.lettering::before {
+  z-index: -1;
+  color: var(--ink);
+  -webkit-text-stroke: 0.19em var(--ink);
+  filter: drop-shadow(0.022em 0.028em 0 var(--ink)) drop-shadow(0.022em 0.028em 0 var(--ink));
+}
+
+.lettering::after {
+  color: var(--yellow);
+  -webkit-text-stroke: 0.055em var(--ink);
+  paint-order: stroke fill;
+}
+
+/* A sign like the one on the back of a card: a band across the page on a slant, and a ribbon hanging from it.
+   On wide screens the band ends before the slant gets out of hand. */
+.sign {
+  --slant: -7deg;
+  display: grid;
+  justify-items: center;
+  margin-inline: calc(50% - 50vw);
+  text-align: center;
+}
+
+/* As large as fits on one line, down to a size where long names go on a second one. */
+.sign-band {
+  width: 100%;
+  padding: 0.33em 14px 0.25em;
+  font-size: clamp(30px, 150vw / var(--letters), var(--largest, 74px));
+  background: linear-gradient(
+    var(--night) 0 3px, var(--cream) 3px 8px, var(--red) 8px 10px, var(--cream) 10px calc(100% - 10px),
+    var(--red) calc(100% - 10px) calc(100% - 8px), var(--cream) calc(100% - 8px) calc(100% - 3px), var(--night) calc(100% - 3px)
+  );
+  letter-spacing: 0.085em;
+  transform: skewY(var(--slant));
+}
+
+.sign-ribbon {
+  position: relative;
+  z-index: 1;
+  padding: 0.42em 34px 0.3em;
+  border: 0 solid transparent;
+  border-image: url('./art/banner.svg?inline') 24 66 fill / 8px 22px;
+  color: var(--red-deep);
+  letter-spacing: 0.06em;
+  transform: skewY(var(--slant));
+}
+
+@media (min-width: 760px) {
+  .sign {
+    width: 720px;
+    margin-inline: calc(50% - 360px);
+  }
+
+  .sign-band {
+    border-inline: 3px solid var(--night);
+  }
+}
+
+/* A heading on a ribbon. It comes in from the edge of the page and has a cut end. */
+.ribbon,
+.page > h1,
+.page h2,
+.lobby h2 {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: calc(var(--pad) * -1 - 6px);
+  padding: 0.5em 32px 0.36em calc(var(--pad) + 6px);
+  border: 0 solid transparent;
+  border-image: url('./art/ribbon.svg?inline') 24 66 24 24 fill / 8px 22px 8px 8px;
+  color: var(--ink);
+}
+
+/* The same in the middle of the page, with both ends cut. */
+.home h2,
+.no-game > h1,
+.person-head h1 {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.5em 34px 0.36em;
+  border: 0 solid transparent;
+  border-image: url('./art/banner.svg?inline') 24 66 fill / 8px 22px;
+  color: var(--ink);
 }
 
 p {
@@ -157,7 +296,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 

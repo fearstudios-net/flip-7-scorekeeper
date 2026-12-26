@@ -16,8 +16,8 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "@fontsource-variable/figtree": "^6.0.0",
-    "@fontsource/caprasimo": "^6.0.0",
+    "@fontsource-variable/overpass": "^6.0.0",
+    "@fontsource/bebas-neue": "^6.0.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "preact": "^11.3.0",

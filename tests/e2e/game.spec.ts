@@ -35,6 +35,11 @@ test('a whole game, with everybody entering their own cards', async ({ browser }
   await typeScore(cleo, 9);
   for (const page of [ana, ben, cleo]) await expect(page.getByRole('heading', { name: 'Ana wins!' })).toBeVisible();
 
+  // The score sheet has a line for each person and a column for each round.
+  await expect(ben.getByRole('columnheader', { name: /^Round \d/ })).toHaveCount(2);
+  await expect(ben.getByRole('row', { name: /Ana/ }).getByRole('cell')).toHaveText(['42×2', '158', '200Made it']);
+  await expect(ben.getByRole('row', { name: /Cleo/ }).getByRole('cell')).toHaveText(['Bust', '9', '9191 to go']);
+
   // Ben's last round was entered wrong. Fixing it changes the winner on every phone.
   await ben.getByRole('button', { name: 'Ben, round 2: 20' }).click();
   await ben.getByLabel('Points this round').fill('170');

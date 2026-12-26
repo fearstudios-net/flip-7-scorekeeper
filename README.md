@@ -80,6 +80,7 @@ in everybody's history.
 The scoring follows the publisher's rulebooks for
 [Flip 7](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/FLIP_7-RULES.pdf) and
 [Flip 7: With a Vengeance](https://officialgamerules.org/wp-content/uploads/2026/09/26_FLIP_7_VENGEANCE_RULES_C.pdf).
-This is a fan project and has nothing to do with The Op Games.
+This is a fan project and has nothing to do with The Op Games. The cards, ribbons and signs are drawn for this app in
+the style of the printed game.
 
 Created in [T3 Code](https://t3.codes).

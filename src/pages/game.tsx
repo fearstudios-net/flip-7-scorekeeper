@@ -50,7 +50,7 @@ export function GamePage({ id }: { id: string }) {
               <Race game={record} people={record.people} winners={record.winners} mine={new Set(mine ? [mine.seatId] : [])} />
               <Awards record={record} />
             </div>
-            <ScoreSheet game={record} people={record.people} winners={record.winners} mine={mine?.seatId} onCell={(seatId, round) => setLooking({ seatId, round })} />
+            <ScoreSheet game={record} people={record.people} winners={record.winners} onCell={(seatId, round) => setLooking({ seatId, round })} />
           </div>
           <div class="game-actions">
             <ShareResult record={record} />

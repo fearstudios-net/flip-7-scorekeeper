@@ -11,98 +11,84 @@ interface Props {
   people: Record<string, Person>;
   open?: Round | null;
   winners?: readonly string[];
-  /** Whose column to have in view when there are more than fit. */
-  mine?: string | undefined;
   /** Called for a cell: one with a hand to look at, or one that can still be filled in. */
   onCell?: (seatId: string, round: number) => void;
   /** Whether an empty cell can be filled in from this phone. */
   canFill?: (seatId: string) => boolean;
 }
 
-/** Every round of every player, the way it would look on paper. */
-export function ScoreSheet({ game, people, open = null, winners = [], mine, onCell, canFill }: Props) {
+/** Every round of every player, the way it would look on paper: people on the left, rounds across the top. */
+export function ScoreSheet({ game, people, open = null, winners = [], onCell, canFill }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const seats = game.players.map(({ seatId }) => seatId);
   const best = Math.max(...seats.map((seatId) => total(game, seatId)));
+  const rounds = open ? [...game.rounds, open] : game.rounds;
 
+  // Names and totals always stay in view. When the rounds between them do not fit, the latest ones show.
   useLayoutEffect(() => {
-    const column = box.current?.querySelector<HTMLElement>('.is-mine');
-    if (column) box.current!.scrollLeft = column.offsetLeft + column.offsetWidth - box.current!.clientWidth;
-  }, []);
+    box.current!.scrollLeft = box.current!.scrollWidth;
+  }, [rounds.length]);
 
   const cell = (seatId: string, round: Round, index: number) => {
     const hand = round[seatId];
-    const content = <Cell hand={hand} points={roundScore(game, round, seatId)} isStruck={!hand && roundScore(game, round, seatId) < 0} />;
-    const canOpen = onCell && (hand || canFill?.(seatId));
-    return (
-      <td key={seatId}>
-        {canOpen ? (
-          <button type="button" class="cell" onClick={() => onCell(seatId, index)} aria-label={`${people[seatId]!.name}, round ${index + 1}: ${describe(hand, roundScore(game, round, seatId))}`}>
-            {content}
-          </button>
-        ) : (
-          <span class="cell">{content}</span>
-        )}
-      </td>
+    if (round === open && !hand) return <span class="cell is-waiting">…</span>;
+    const points = roundScore(game, round, seatId);
+    const content = <Cell hand={hand} points={points} isStruck={!hand && points < 0} />;
+    return onCell && (hand || canFill?.(seatId)) ? (
+      <button type="button" class="cell" onClick={() => onCell(seatId, index)} aria-label={`${people[seatId]!.name}, round ${index + 1}: ${describe(hand, points)}`}>
+        {content}
+      </button>
+    ) : (
+      <span class="cell">{content}</span>
     );
   };
 
   return (
-    <div class="score-sheet" tabIndex={0} role="region" aria-label="Score sheet" ref={box}>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">
-              <span class="visually-hidden">Round</span>
-            </th>
-            {seats.map((seatId) => (
-              <th key={seatId} scope="col" class={`${winners.includes(seatId) ? 'is-winner' : ''} ${seatId === mine ? 'is-mine' : ''}`}>
-                <Avatar person={people[seatId]!} size={32} crown={winners.includes(seatId)} />
-                <span class="sheet-name">{people[seatId]!.name}</span>
+    <div class="score-sheet">
+      <div class="sheet-scroll" tabIndex={0} role="region" aria-label="Score sheet" ref={box}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span class="visually-hidden">Player</span>
+                <span aria-hidden="true">Round</span>
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {game.rounds.map((round, i) => (
-            <tr key={i}>
-              <th scope="row">{i + 1}</th>
-              {seats.map((seatId) => cell(seatId, round, i))}
+              {rounds.map((round, i) => (
+                <th key={i} scope="col" class={round === open ? 'is-open' : ''}>
+                  <span class="visually-hidden">Round </span>
+                  {i + 1}
+                </th>
+              ))}
+              <th scope="col">Total</th>
             </tr>
-          ))}
-          {open && (
-            <tr class="is-open">
-              <th scope="row">{game.rounds.length + 1}</th>
-              {seats.map((seatId) =>
-                open[seatId] ? (
-                  cell(seatId, open, game.rounds.length)
-                ) : (
-                  <td key={seatId}>
-                    <span class="cell is-waiting">…</span>
-                  </td>
-                ),
-              )}
-            </tr>
-          )}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">
-              <span class="visually-hidden">Total</span>
-            </th>
+          </thead>
+          <tbody>
             {seats.map((seatId) => {
               const sum = total(game, seatId);
               const left = game.rules.target - sum;
               return (
-                <td key={seatId} class={sum === best && sum > 0 ? 'is-best' : ''}>
-                  <span class="sheet-total">{score(sum)}</span>
-                  <span class="sheet-left">{left > 0 ? `${left} to go` : 'Made it'}</span>
-                </td>
+                <tr key={seatId} class={winners.includes(seatId) ? 'is-winner' : ''}>
+                  <th scope="row">
+                    <span class="sheet-person">
+                      <Avatar person={people[seatId]!} size={30} crown={winners.includes(seatId)} />
+                      <span class="sheet-name">{people[seatId]!.name}</span>
+                    </span>
+                  </th>
+                  {rounds.map((round, i) => (
+                    <td key={i} class={round === open ? 'is-open' : ''}>
+                      {cell(seatId, round, i)}
+                    </td>
+                  ))}
+                  <td class={sum === best && sum > 0 ? 'is-best' : ''}>
+                    <span class="sheet-total">{score(sum)}</span>
+                    <span class="sheet-left">{left > 0 ? `${left} to go` : 'Made it'}</span>
+                  </td>
+                </tr>
               );
             })}
-          </tr>
-        </tfoot>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

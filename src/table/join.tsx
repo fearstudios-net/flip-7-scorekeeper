@@ -49,10 +49,12 @@ export function Join({ onWatch }: { onWatch: () => void }) {
   return (
     <main class="page join">
       <header class="join-head">
-        <a class="round-button" href="/" onClick={follow} aria-label="Start page">
-          <Icon name="back" />
-        </a>
-        <h1>{hostSeat ? `Join ${possessive(hostSeat.name)} game` : 'Join the game'}</h1>
+        <div class="table-sign">
+          <a href="/" onClick={follow} aria-label="Start page">
+            <Icon name="back" size={24} />
+          </a>
+          <h1>{hostSeat ? `Join ${possessive(hostSeat.name)} game` : 'Join the game'}</h1>
+        </div>
         <p class="join-state">
           <Faces people={seats} size={34} />
           <span>

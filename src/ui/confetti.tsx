@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { reducedMotion } from '../lib/motion.ts';
 
-const COLORS = ['#ffc53d', '#ff8466', '#63c8ff', '#b5dd4c', '#ff8fc7', '#fff3d6', '#a98bff'];
+const COLORS = ['#fade35', '#f14946', '#fef8d3', '#5ac7b8', '#f9a726', '#7fa3db', '#cfe413'];
 
 /** Little cards raining down once, then nothing. */
 export function Confetti({ pieces = 130 }: { pieces?: number }) {

@@ -41,7 +41,6 @@ export function Finish({ game, celebrate }: { game: Game; celebrate: boolean }) 
             game={game}
             people={record.people}
             winners={game.winners}
-            mine={mySeat?.id}
             onCell={(seatId, round) => setEntering({ seatId, round })}
             canFill={(seatId) => canScore(room, seatOf(room, seatId), me)}
           />
