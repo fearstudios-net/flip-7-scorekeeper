@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "A shared scorekeeper for Flip 7. One person hosts, everyone joins with a code and scores from their own phone.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=24"

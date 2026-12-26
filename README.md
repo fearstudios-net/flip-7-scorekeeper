@@ -39,7 +39,7 @@ Your phone remembers who you are, so your history and stats are there next time.
 You need Node.js 24 or newer.
 
 ```sh
-git clone https://github.com/FearDiamond/flip-7-scorekeeper.git
+git clone https://github.com/fearstudios-net/flip-7-scorekeeper.git
 cd flip-7-scorekeeper
 npm install
 npm run dev      # http://localhost:7777, reloads as you edit
@@ -101,5 +101,9 @@ The scoring follows the publisher's rulebooks for
 
 This is a fan project and is not affiliated with The Op Games. The cards, ribbons and signs are drawn for this app in
 the style of the printed game.
+
+## License
+
+The code is under the [MIT License](LICENSE).
 
 Created in [T3 Code](https://t3.codes).
