@@ -154,11 +154,21 @@
   margin-bottom: 10px;
 }
 
+.code-sign {
+  padding: 12px 14px 14px;
+  border-radius: 18px;
+  background: #0000003d;
+}
+
+.code-sign h2 {
+  margin-bottom: 10px;
+}
+
 .invite-ways {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 22px;
+  margin-top: 18px;
 }
 
 .invite-ways .qr {
@@ -171,8 +181,40 @@
   line-height: 1.35;
 }
 
+.invite-ways .button {
+  white-space: nowrap;
+}
+
 .site {
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 374px) {
+  .invite-ways {
+    gap: 12px;
+  }
+
+  .invite-ways .qr {
+    width: 104px;
+  }
+
+  .invite-ways .button {
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 340px) {
+  .invite-ways .qr {
+    width: 96px;
+  }
+
+  .invite-ways .button .icon {
+    display: none;
+  }
+
+  .invite-ways p {
+    font-size: 14.5px;
+  }
 }
 
 .seats {
@@ -1255,8 +1297,13 @@ button.cell:focus-visible {
     grid-row: 1 / 3;
   }
 
-  .lobby .code-cards .card {
-    --w: 92px;
+  .lobby .code-sign {
+    padding: 18px 22px 22px;
+  }
+
+  .lobby .code-sign h2 {
+    margin-bottom: 14px;
+    font-size: 30px;
   }
 
   .lobby .invite-ways {
@@ -1264,10 +1311,10 @@ button.cell:focus-visible {
   }
 
   .lobby .invite-ways .qr {
-    width: 210px;
+    width: min(210px, 42%);
   }
 
   .lobby .invite-ways p {
-    font-size: 20px;
+    font-size: clamp(17px, 1.6vw, 20px);
   }
 }

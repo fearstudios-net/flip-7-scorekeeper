@@ -143,6 +143,16 @@
   color: var(--ink);
 }
 
+@media (max-width: 340px) {
+  .options {
+    gap: 2px;
+  }
+
+  .options:not(.is-scrolling) button {
+    padding: 0 5px;
+  }
+}
+
 .options.is-scrolling {
   overflow-x: auto;
   scrollbar-width: none;

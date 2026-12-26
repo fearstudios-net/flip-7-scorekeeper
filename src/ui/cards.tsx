@@ -27,10 +27,10 @@ export function MiniHand({ hand }: { hand: Hand }) {
   );
 }
 
-/** A game code, dealt as a row of number cards. */
-export function CodeCards({ code, small = false }: { code: string; small?: boolean }) {
+/** A game code as a row of number cards. They stand up straight, so they read as one number and not as a hand. */
+export function CodeCards({ code }: { code: string }) {
   return (
-    <span class={`code-cards ${small ? 'is-small' : ''}`} role="img" aria-label={`Game code ${[...code].join(' ')}`}>
+    <span class="code-cards" role="img" aria-label={[...code].join(' ')}>
       {[...code].map((digit, i) => (
         <span key={i} class={`card is-face number-${digit}`} style={{ '--i': i }}>
           {digit}

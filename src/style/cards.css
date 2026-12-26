@@ -55,18 +55,27 @@
   background: #cbb3ff;
 }
 
-/* A code dealt onto the table. */
+/* A game code. The cards fill the row, whatever its width. */
 .code-cards {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
 }
 
 .code-cards .card {
-  --w: clamp(50px, 16.4vw, 76px);
-  --turn: calc((var(--i) - 2) * 2.4deg);
-  transform: rotate(var(--turn)) translateY(calc((var(--i) - 2) * (var(--i) - 2) * 1.6px));
+  width: auto;
+  height: auto;
+  aspect-ratio: 5 / 6;
+  border-radius: 14% / 12%;
+  font-size: 42px;
   animation: deal 0.45s calc(var(--i) * 70ms) var(--bounce) backwards;
+}
+
+@supports (font-size: 1cqi) {
+  .code-cards .card {
+    font-size: 15.5cqi;
+  }
 }
 
 @keyframes deal {

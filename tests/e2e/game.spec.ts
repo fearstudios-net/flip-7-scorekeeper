@@ -7,6 +7,8 @@ test('a whole game, with everybody entering their own cards', async ({ browser }
   await join(ben, code, 'Ben');
   await join(cleo, code, 'Cleo');
   await expect(ana.locator('.seat-name')).toHaveText(['Ana (you)', 'Ben', 'Cleo']);
+  await expect(ana.getByRole('heading', { name: 'Game code' })).toBeVisible();
+  await expect(ana.getByText(`Enter ${code} at`)).toBeVisible();
 
   await ana.getByRole('button', { name: 'Start the game' }).click();
   await tap(ana, 12, 7, '+4', '×2');

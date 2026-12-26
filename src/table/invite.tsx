@@ -8,12 +8,15 @@ import { Sheet } from '../ui/sheet.tsx';
 export function Invite({ code }: { code: string }) {
   return (
     <div class="invite">
-      <CodeCards code={code} />
+      <div class="code-sign">
+        <h2>Game code</h2>
+        <CodeCards code={code} />
+      </div>
       <div class="invite-ways">
         <Qr link={linkTo(code)} />
         <div>
           <p>
-            Scan this, or go to <strong class="site">{siteName()}</strong> and enter the code.
+            Enter <strong>{code}</strong> at <strong class="site">{siteName()}</strong>, or scan this.
           </p>
           <button type="button" class="button is-quiet" onClick={() => shareGame(code)}>
             <Icon name="share" size={18} /> Send the link
