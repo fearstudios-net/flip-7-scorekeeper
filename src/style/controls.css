@@ -197,6 +197,7 @@
 
 .options.is-scrolling {
   overflow-x: auto;
+  overscroll-behavior-x: none;
   scrollbar-width: none;
 }
 
@@ -452,11 +453,14 @@ select.input {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  overflow: clip;
 }
 
 .sheet-backdrop {
   position: absolute;
   inset: 0;
+  /* Dragging it would move the page behind. */
+  touch-action: none;
   background: #10123fc7;
   animation: appear 0.2s;
 }
@@ -533,7 +537,7 @@ select.input {
   min-height: 0;
   padding: 6px var(--pad) 18px;
   overflow: hidden auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
 }
 
 .sheet-body:last-child {

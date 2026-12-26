@@ -75,11 +75,19 @@ html {
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   font-synthesis: none;
+  /* No bouncing past the edges, and no reload by pulling down. */
+  overscroll-behavior: none;
 }
 
 /* On the body and not on html, so the whole window stays the thing that scrolls. */
 body {
   overflow-x: hidden;
+}
+
+/* An iPhone can still drag what the body hides into view. What is clipped here is really gone, and unlike
+   with hidden, things inside can still stick to the window. */
+#app {
+  overflow-x: clip;
 }
 
 .has-sheet body {
