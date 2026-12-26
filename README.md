@@ -46,6 +46,7 @@ All are environment variables.
 | `PORT` | `7777`, in Docker `3000` | The port to listen on |
 | `DATA_DIR` | `./data`, in Docker `/data` | Where the database lives |
 | `PROXY` | `none` | What stands in front of the app: `none`, `forwarded` (Traefik, Caddy or nginx) or `cloudflare`. It decides which header names the caller and whether cookies are marked secure |
+| `MOVED_FROM`, `MOVED_TO` | | An old host name and the new one, such as `old.example.com` and `new.example.com`. Links to the old one lead to the same page on the new one. Both have to reach the app |
 
 ## Put it on a server
 

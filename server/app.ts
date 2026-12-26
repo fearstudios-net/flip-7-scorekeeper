@@ -17,6 +17,8 @@ export interface Options {
   files: Files;
   /** Which proxy header to believe about who is calling: none, the last hop's, or Cloudflare's. */
   proxy?: 'none' | 'forwarded' | 'cloudflare';
+  /** A host name the app used to have, and the one it has now. */
+  moved?: { from: string; to: string };
   /** Turns the page's HTML into what is sent. Vite uses this while developing. */
   renderPage?: (url: string) => Promise<string>;
 }
@@ -46,7 +48,7 @@ const noProfile = () => new Refusal(401, 'no-profile', 'Join the game first.');
 const escapeHtml = (text: string): string =>
   text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
-export function createApp({ store, files, proxy = 'none', renderPage }: Options) {
+export function createApp({ store, files, proxy = 'none', moved, renderPage }: Options) {
   const hub = new Hub();
   const wrongCodes = new Limiter(30, 10 * MINUTE);
   const newTables = new Limiter(30, 60 * MINUTE);
@@ -383,6 +385,12 @@ export function createApp({ store, files, proxy = 'none', renderPage }: Options)
 
   const handle = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     try {
+      if (moved && request.headers.host?.toLowerCase() === moved.from) {
+        // Not kept by browsers, so the old address can be put to another use.
+        const path = request.url?.startsWith('/') ? request.url : '/';
+        response.writeHead(307, { location: `https://${moved.to}${path}`, 'cache-control': 'no-store' });
+        return void response.end();
+      }
       const path = decodeURIComponent(new URL(request.url ?? '/', 'http://host').pathname);
       if (path === '/healthz') return sendJson(response, 200, { ok: true });
       if (path.startsWith('/api/')) {

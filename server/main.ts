@@ -13,9 +13,14 @@ const proxy = process.env.PROXY ?? 'none';
 if (proxy !== 'none' && proxy !== 'forwarded' && proxy !== 'cloudflare') {
   throw new Error(`PROXY must be none, forwarded or cloudflare, not "${proxy}".`);
 }
+const { MOVED_FROM, MOVED_TO } = process.env;
+if (!MOVED_FROM !== !MOVED_TO || (MOVED_FROM && MOVED_FROM === MOVED_TO)) {
+  throw new Error('MOVED_FROM and MOVED_TO go together, and must be two different host names.');
+}
+const moved = MOVED_FROM && MOVED_TO ? { from: MOVED_FROM.toLowerCase(), to: MOVED_TO } : undefined;
 
 const store = new Store(join(process.env.DATA_DIR ?? join(root, 'data'), 'scores.db'));
-const options: Options = { store, files: new Files(developing ? '' : join(root, 'dist')), proxy };
+const options: Options = { store, files: new Files(developing ? '' : join(root, 'dist')), proxy, moved };
 
 const server = createServer((request, response) => void answer(request, response));
 let answer: ReturnType<typeof createApp>['handle'];

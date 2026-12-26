@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { type Server, createServer } from 'node:http';
+import { type IncomingMessage, type Server, createServer, get } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 import { createApp } from '../../server/app.ts';
@@ -294,4 +294,22 @@ test('forgetting a phone signs it out and keeps the game for the others', async 
   bob!.cookie = before;
   assert.equal((await bob!.call('GET', '/api/me')).body.profile, null);
   assert.equal((await host.call('GET', '/api/history')).body.games.length, 1);
+});
+
+test('links to an old address lead to the same page on the new one', async () => {
+  const files = new Files('');
+  files.page = '<title>%TITLE%</title>';
+  const app = createApp({ store, files, moved: { from: 'old.example', to: 'new.example' } });
+  const site = createServer((request, response) => void app.handle(request, response));
+  await new Promise<void>((done) => site.listen(0, done));
+  const visit = (host: string, path: string) =>
+    new Promise<IncomingMessage>((done, fail) => {
+      get({ port: (site.address() as AddressInfo).port, path, headers: { host }, agent: false }, (response) => done(response.resume())).on('error', fail);
+    });
+  const old = await visit('Old.example', '/12345?a=b');
+  assert.equal(old.statusCode, 307);
+  assert.equal(old.headers.location, 'https://new.example/12345?a=b');
+  assert.equal((await visit('old.example', '//evil.example/')).headers.location, 'https://new.example//evil.example/');
+  assert.equal((await visit('new.example', '/')).statusCode, 200);
+  site.close();
 });
