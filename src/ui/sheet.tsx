@@ -18,8 +18,14 @@ type Watcher = new () => { onclose: (() => void) | null; destroy: () => void };
 /** Smaller changes of the visible height are toolbars coming and going, not a keyboard. */
 const KEYBOARD_PX = 120;
 
-/** Sheets that are open, the top one last. Only the top one answers to Escape. */
-const open: symbol[] = [];
+/** Sheets that are open, the top one last. Only that one can be used, and answers to Escape. */
+const open: HTMLElement[] = [];
+
+/** Puts everything under the top sheet out of reach. Without a sheet, the page itself is on top. */
+function settle(): void {
+  [document.getElementById('app')!, ...open].forEach((layer, i) => (layer.inert = i < open.length));
+  document.documentElement.classList.toggle('has-sheet', open.length > 0);
+}
 
 /** A panel that slides up on phones and sits in the middle on larger screens. */
 export function Sheet({ title, onClose, children, footer, class: extra = '' }: Props) {
@@ -31,12 +37,10 @@ export function Sheet({ title, onClose, children, footer, class: extra = '' }: P
 
   // Before the sheet is drawn, or it could take the focus from a field somebody has already tapped.
   useLayoutEffect(() => {
-    const me = Symbol();
+    const me = layer.current!;
     const before = document.activeElement as HTMLElement | null;
-    const app = document.getElementById('app')!;
     open.push(me);
-    app.inert = true;
-    document.documentElement.classList.add('has-sheet');
+    settle();
     if (!panel.current!.contains(before)) panel.current!.focus({ preventScroll: true });
     // Where there is a watcher, it hears the Escape key as well.
     const { CloseWatcher } = window as { CloseWatcher?: Watcher };
@@ -63,10 +67,7 @@ export function Sheet({ title, onClose, children, footer, class: extra = '' }: P
       view?.removeEventListener('resize', fit);
       view?.removeEventListener('scroll', fit);
       open.splice(open.indexOf(me), 1);
-      if (open.length === 0) {
-        app.inert = false;
-        document.documentElement.classList.remove('has-sheet');
-      }
+      settle();
       before?.focus?.({ preventScroll: true });
     };
   }, []);

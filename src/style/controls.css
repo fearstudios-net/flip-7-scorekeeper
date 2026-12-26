@@ -478,6 +478,10 @@ select.input {
     width: min(100%, 420px);
   }
 
+  .sheet.qr-sheet {
+    width: min(100% - 48px, max(420px, var(--room) + 2 * var(--pad)), 760px);
+  }
+
   @keyframes sheet-in {
     from { transform: translateY(24px); opacity: 0; }
   }

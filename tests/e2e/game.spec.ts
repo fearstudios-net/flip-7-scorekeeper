@@ -51,6 +51,34 @@ test('a whole game, with everybody entering their own cards', async ({ browser }
   await expect(cleo.locator('.league-name strong')).toHaveText(['Ben', 'Ana', 'Cleo']);
 });
 
+test('the QR code opens big enough to scan from across the table', async ({ browser }) => {
+  const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
+  const code = await host(ana, 'Ana');
+  const small = ana.getByRole('button', { name: /QR code.*Enlarge/ });
+  const big = ana.getByRole('dialog', { name: 'Scan to join' });
+  await small.click();
+  await expect(big.getByText(`Or enter ${code} at`)).toBeVisible();
+  expect((await big.getByRole('img', { name: /QR code/ }).boundingBox())!.width).toBeGreaterThan(ana.viewportSize()!.width * 0.85);
+
+  // It stays open while people join.
+  await join(ben, code, 'Ben');
+  await expect(ana.locator('.seat-name')).toHaveText(['Ana (you)', 'Ben']);
+  await expect(big).toBeVisible();
+  await big.getByRole('button', { name: 'Close' }).click();
+  await expect(big).toHaveCount(0);
+
+  // During a game it lies on top of the invitation, and closing it leads back there.
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  await ana.getByRole('button', { name: `Game code ${code}` }).click();
+  await small.click();
+  await expect(big).toBeVisible();
+  await ana.keyboard.press('Escape');
+  await expect(big).toHaveCount(0);
+  await ana.getByRole('dialog', { name: 'Invite people' }).getByRole('button', { name: 'Close' }).click();
+  await tap(ana, 12);
+  await bank(ana, 12);
+});
+
 test('a tie goes to one more round', async ({ browser }) => {
   const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
   await join(ben, await host(ana, 'Ana'), 'Ben');

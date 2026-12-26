@@ -302,3 +302,49 @@
 .qr path {
   fill: currentColor;
 }
+
+/* A small QR code that opens a big one. The label is part of the card, so it covers nothing. */
+.qr-button {
+  padding: 0 0 8px;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: zoom-in;
+  transition: transform 0.12s;
+}
+
+.qr-button:active {
+  transform: scale(0.96);
+}
+
+.qr-button span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+/* As big as the width or the height of the screen allows, whichever runs out first. */
+.qr-sheet {
+  --room: calc(100vh - 176px);
+}
+
+@supports (height: 1dvh) {
+  .qr-sheet {
+    --room: calc(100dvh - 176px - var(--safe-bottom));
+  }
+}
+
+.qr-sheet .qr {
+  width: min(100%, var(--room));
+  margin: 0 auto;
+  border-radius: 20px;
+  cursor: zoom-out;
+}
+
+.qr-sheet p {
+  text-align: center;
+}
