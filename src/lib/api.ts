@@ -1,7 +1,7 @@
 /** Talks to the server. Every failure becomes an ApiError with a message that can be shown as it is. */
 
 export class ApiError extends Error {
-  /** 0 when the server could not be reached at all. */
+  /** 0 when the server could not be reached. */
   status: number;
   code: string;
 
@@ -13,11 +13,13 @@ export class ApiError extends Error {
 
   /** Worth sending again: the request never got a real answer. */
   get isPassing(): boolean {
-    return this.status === 0 || this.status === 502 || this.status === 503 || this.status === 504;
+    return this.status === 0;
   }
 }
 
 const TIMEOUT_MS = 10_000;
+
+const unreachable = () => new ApiError(0, 'offline', 'Can’t reach the game server. Check your connection.');
 
 export async function call<T = void>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const abort = new AbortController();
@@ -32,7 +34,7 @@ export async function call<T = void>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', 
     });
     text = await response.text();
   } catch {
-    throw new ApiError(0, 'offline', 'Can’t reach the game server. Check your connection.');
+    throw unreachable();
   } finally {
     clearTimeout(timer);
   }
@@ -41,11 +43,12 @@ export async function call<T = void>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', 
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    // A proxy's own error page. Handled below by its status.
+    // The sign-in page of a public Wi-Fi, or a proxy that has no server behind it at the moment.
+    throw unreachable();
   }
   if (response.ok) return data as T;
   const error = (data as { error?: { code: string; message: string } } | null)?.error;
-  throw new ApiError(response.status, error?.code ?? 'broken', error?.message ?? 'Something went wrong on the server. Try again.');
+  throw error ? new ApiError(response.status, error.code, error.message) : unreachable();
 }
 
 export const messageOf = (error: unknown): string =>

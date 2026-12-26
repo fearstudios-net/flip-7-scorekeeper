@@ -152,16 +152,19 @@ export class RoomLink {
   /**
    * Sends a change and shows the result. Passing network trouble is retried, which is safe because
    * every action names the game and round it is for. Returns whether it went through.
+   *
+   * It gives up after a few seconds. With a signal it keeps trying until that is aborted.
    */
-  async act(action: { type: string; [key: string]: unknown }): Promise<boolean> {
+  async act(action: { type: string; [key: string]: unknown }, signal?: AbortSignal): Promise<boolean> {
     for (let attempt = 0; ; attempt++) {
       try {
         this.apply(await call<Snapshot>('POST', `rooms/${this.code}/act`, action));
         return true;
       } catch (error) {
-        const delay = RETRY_AFTER_MS[attempt];
+        const delay = RETRY_AFTER_MS[attempt] ?? (signal && RETRY_AFTER_MS.at(-1));
         if (error instanceof ApiError && error.isPassing && delay !== undefined && !this.#closed) {
           await wait(delay);
+          if (signal?.aborted) return false;
           continue;
         }
         toast(messageOf(error));

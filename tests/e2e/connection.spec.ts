@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { bank, host, join, lane, phone, tap } from './phones.ts';
 
-test('a hand survives a reload and a lost connection', async ({ browser }) => {
+test('a hand survives a reload, and is sent once the connection is back', async ({ browser }) => {
   const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
   await join(ben, await host(ana, 'Ana'), 'Ben');
   await ana.getByRole('button', { name: 'Start the game' }).click();
@@ -13,9 +13,31 @@ test('a hand survives a reload and a lost connection', async ({ browser }) => {
 
   await ben.context().setOffline(true);
   await ben.getByRole('button', { name: 'Bank 17' }).click();
-  await ben.waitForTimeout(1500);
+  await expect(ben.getByRole('button', { name: 'Waiting for a connection' })).toBeVisible();
+  await ben.waitForTimeout(8000);
   await ben.context().setOffline(false);
   await expect(ben.getByText('You banked 17.')).toBeVisible({ timeout: 12_000 });
+  await expect(ben.getByRole('dialog')).toHaveCount(0);
+});
+
+test('an answer that is not from the game server does not end the game', async ({ browser }) => {
+  const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
+  await join(ben, await host(ana, 'Ana'), 'Ben');
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  await expect(ben.getByRole('button', { name: 'Enter my cards' })).toBeVisible();
+
+  // A proxy that has lost the server, then the sign-in page of a hotel's Wi-Fi.
+  const proxyPage = { status: 404, contentType: 'text/plain', body: '404 page not found' };
+  const signInPage = { status: 200, contentType: 'text/html', body: '<h1>Welcome to our Wi-Fi</h1>' };
+  let answer = proxyPage;
+  await ben.route('**/api/**', (route) => route.fulfill(answer));
+  await ben.reload();
+  await expect(ben.getByText('Can’t reach the game server. Still trying.')).toBeVisible({ timeout: 8000 });
+  answer = signInPage;
+  await ben.waitForTimeout(1500);
+  await expect(ben.getByText('Can’t reach the game server. Still trying.')).toBeVisible();
+  await ben.unroute('**/api/**');
+  await expect(ben.getByRole('button', { name: 'Enter my cards' })).toBeVisible({ timeout: 12_000 });
 });
 
 test('late arrivals start with the next round, and a seat can move to another phone', async ({ browser }) => {

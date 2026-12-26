@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   type Hand, type Mod, FLIP_7_BONUS, FULL_HAND, MODS,
   copiesAllowed, emptyHand, explainHand, highestCard, isFlip7, isZeroed, scoreHand, typedRange,
@@ -19,6 +19,9 @@ interface Props {
   onClose: () => void;
 }
 
+/** After this long, sending a hand is not just slow. */
+const SLOW_MS = 2000;
+
 /** Tap the cards in front of you, and the sum is done for you. */
 export function HandSheet({ seat, game, round, onClose }: Props) {
   const { link, live, room, me } = useTable();
@@ -31,14 +34,19 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
   const [undo, setUndo] = useState<Hand[]>([]);
   const [typing, setTyping] = useState(hand.typed !== null);
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const sending = useRef(false);
+  const closing = useMemo(() => new AbortController(), []);
+  useEffect(() => () => closing.abort(), []);
 
   const change = (next: Hand) => {
+    if (busy) return;
     setUndo((steps) => [...steps.slice(-30), hand]);
     setHand(next);
   };
   const stepBack = () => {
     const before = undo.at(-1);
-    if (!before) return;
+    if (!before || busy) return;
     setUndo(undo.slice(0, -1));
     setHand(before);
     setTyping(before.typed !== null);
@@ -49,10 +57,18 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
     if (isOpen && !saved && !busy) link.draft(seat.id, { gameId: game.id, round, hand: isBlank(hand) ? null : hand });
   }, [hand]);
 
+  // Keeps trying for as long as the sheet is open, so nobody has to watch their connection.
   const send = async (final: Hand) => {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
-    const sent = await link.act({ type: 'hand', gameId: game.id, seatId: seat.id, round, hand: final });
+    const timer = setTimeout(() => setSlow(true), SLOW_MS);
+    const sent = await link.act({ type: 'hand', gameId: game.id, seatId: seat.id, round, hand: final }, closing.signal);
+    clearTimeout(timer);
+    if (closing.signal.aborted) return;
+    sending.current = false;
     setBusy(false);
+    setSlow(false);
     if (sent) onClose();
   };
 
@@ -88,7 +104,7 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
 
   return (
     <Sheet
-      class="hand-sheet"
+      class={`hand-sheet ${slow ? 'is-stuck' : ''}`}
       onClose={onClose}
       title={
         <span class="hand-title">
@@ -101,7 +117,7 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
       }
       footer={
         <button type="button" class={`button is-wide ${flipped7 ? 'is-flip7' : ''} ${busted ? 'is-danger' : ''}`} disabled={busy || isBlank(hand)} onClick={() => send(hand)}>
-          {busted ? `${verb} the bust${points ? `, ${score(points)}` : ''}` : isBlank(hand) ? verb : `${verb} ${score(points)}`}
+          {slow ? 'Waiting for a connection' : busted ? `${verb} the bust${points ? `, ${score(points)}` : ''}` : isBlank(hand) ? verb : `${verb} ${score(points)}`}
         </button>
       }
     >

@@ -925,6 +925,12 @@ button.cell:focus-visible {
   }
 }
 
+/* Banked, but not through yet. The cards stay as they are until it is. */
+.hand-sheet.is-stuck .sheet-body > :not(.tally) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .typed {
   display: flex;
   gap: 10px;
