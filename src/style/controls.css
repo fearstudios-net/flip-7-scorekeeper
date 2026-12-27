@@ -479,13 +479,15 @@ select.input {
   animation: sheet-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
-/* The ribbon goes on below the screen on a phone. */
+/* The ribbon goes on below the screen on a phone. The yellow line is never seen, because the picture takes its
+   place. Without one, Safari takes this for an empty box and stops drawing it whenever it gets a layer of its
+   own, such as while a card under it turns. */
 .sheet::before {
   content: '';
   position: absolute;
   z-index: 2;
   inset: var(--edge) var(--edge) -60px;
-  border: 0 solid transparent;
+  border: 1px solid var(--yellow);
   border-image: url('./art/frame.svg?inline') 189 / 38px;
   pointer-events: none;
 }

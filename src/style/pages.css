@@ -131,12 +131,13 @@
   margin-block: auto;
 }
 
+/* The line is there for Safari, as it is on a sheet. */
 .home::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: calc(7px + var(--safe-top)) 7px 7px;
-  border: 0 solid transparent;
+  border: 1px solid var(--yellow);
   border-image: url('./art/frame.svg?inline') 189 / 46px;
   pointer-events: none;
 }

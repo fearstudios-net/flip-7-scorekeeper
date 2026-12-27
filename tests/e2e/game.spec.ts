@@ -138,3 +138,34 @@ test('somebody without a phone plays along, and Brutal mode lets a Flip 7 hurt',
   await expect(ana.locator('.lane-name')).toHaveText(['Oma', 'Ana', 'Ben']);
   await expect(ana.locator('.lane-total')).toHaveText(['28', '20', '−19']);
 });
+
+test('the border of a sheet stays where it is while cards are tapped', async ({ browser }) => {
+  const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
+  await ana.setViewportSize({ width: 390, height: 664 });
+  // Safari leaves out a border that is only a picture, without a line under it, as soon as something near it moves.
+  const line = (selector: string) =>
+    ana.locator(selector).evaluate((element) => {
+      const { borderTopWidth, borderTopStyle, borderTopColor } = getComputedStyle(element, '::before');
+      return `${borderTopWidth} ${borderTopStyle} ${borderTopColor}`;
+    });
+  const yellow = '1px solid rgb(250, 222, 53)';
+  expect(await line('.home')).toBe(yellow);
+
+  await join(ben, await host(ana, 'Ana'), 'Ben');
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  await ana.getByRole('button', { name: 'Enter my cards' }).click();
+  expect(await line('.sheet')).toBe(yellow);
+
+  const sheet = ana.locator('.sheet');
+  const edge = () => sheet.evaluate(async (element) => {
+    await Promise.all(element.getAnimations().map(({ finished }) => finished));
+    return element.getBoundingClientRect().top;
+  });
+  const before = await edge();
+  // From no cards to some, and from two digits to three.
+  for (const card of [12, 11, 10, 9, '×2', 8]) {
+    await tap(ana, card);
+    expect(await edge(), `after the ${card}`).toBe(before);
+  }
+  await bank(ana, 100);
+});

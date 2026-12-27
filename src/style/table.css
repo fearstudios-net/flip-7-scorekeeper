@@ -924,12 +924,13 @@
 
 .slot .card {
   --w: auto;
-  margin: -1.5px;
   animation: pop 0.22s var(--bounce);
 }
 
+/* The card takes the place of the line. On top of it, it would make the slot a little taller, and the whole
+   sheet with it. */
 .slot.is-held {
-  border-color: transparent;
+  border: 0;
 }
 
 .tally-sum {
@@ -941,9 +942,10 @@
   text-wrap: wrap;
 }
 
+/* Three digits wide from the start, so the slots next to it keep their size. */
 .tally-score {
   flex: none;
-  min-width: 70px;
+  min-width: 1.2em;
   padding-top: 0.1em;
   font: 900 60px/0.9 var(--display);
   text-align: right;
