@@ -688,7 +688,11 @@
   padding: 5px;
 }
 
+/* Relative, so the hidden words in the headings are placed in here and scroll with the rounds. Placed in the
+   page instead, they stayed where the rounds started, past the right edge, and an iPhone zoomed the whole page
+   out to fit them. */
 .sheet-scroll {
+  position: relative;
   overflow-x: auto;
   overscroll-behavior-x: none;
 }

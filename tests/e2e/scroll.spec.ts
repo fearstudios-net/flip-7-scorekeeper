@@ -53,3 +53,23 @@ test('no page can be dragged past its edges', async ({ browser }) => {
     await expectLocked(ben, path);
   }
 });
+
+test('a long game does not stick out once its score sheet scrolls to the last rounds', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
+  for (const page of [ana, ben]) await page.setViewportSize({ width: 320, height: 568 });
+  await join(ben, await host(ana, 'Ana'), 'Ben');
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  // More rounds than fit across, so the sheet scrolls to the latest ones. Hidden words in its headings stayed
+  // behind, past the right edge, and an iPhone zoomed the whole page out to show them.
+  for (let round = 1; round < 10; round++) {
+    await typeScore(ana, 5);
+    await typeScore(ben, 1);
+  }
+  await expectLocked(ben, 'table after nine rounds');
+  await typeScore(ana, 200);
+  await typeScore(ben, 1);
+  await expect(ben.getByRole('heading', { name: 'Ana wins!' })).toBeVisible();
+  expect(await ben.locator('.sheet-scroll').evaluate((box) => box.scrollLeft)).toBeGreaterThan(0);
+  await expectLocked(ben, 'result of a long game');
+});
