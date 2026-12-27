@@ -7,7 +7,7 @@ import type { Game, Seat } from '../../shared/game.ts';
 import { CREAM, NIGHT, RED } from '../lib/art.ts';
 import { score } from '../lib/words.ts';
 import { Avatar } from '../ui/avatar.tsx';
-import { Card, CardBack, Numeral, modLabel } from '../ui/cards.tsx';
+import { Card, CardBack, Numeral, cardKey, modLabel } from '../ui/cards.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { Sheet } from '../ui/sheet.tsx';
 import { seatOf, useTable } from './context.ts';
@@ -125,14 +125,14 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
       <div class={`tally ${flipped7 ? 'is-full' : ''}`}>
         <div class="tally-cards">
           <ol class="slots" aria-label={`${hand.cards.length} of 7 number cards`}>
-            {Array.from({ length: FULL_HAND }, (_, i) => {
-              const card = hand.cards[i];
-              return (
-                <li key={i} class={`slot ${card === undefined ? '' : 'is-held'}`}>
-                  {card !== undefined && <Card key={card} face={card} look="plain" />}
-                </li>
-              );
-            })}
+            {hand.cards.map((card, i) => (
+              <li key={cardKey(hand.cards, i)} class="slot is-held">
+                <Card face={card} look="plain" />
+              </li>
+            ))}
+            {Array.from({ length: FULL_HAND - hand.cards.length }, (_, i) => (
+              <li key={i} class="slot" />
+            ))}
           </ol>
           <p class="tally-sum" aria-live="polite">
             {busted

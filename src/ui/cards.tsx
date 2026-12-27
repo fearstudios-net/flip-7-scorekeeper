@@ -45,6 +45,10 @@ export function Numeral({ text, hue, plain }: { text: string; hue: string; /** O
   return <svg class="numeral" viewBox={`-7 -7 ${width + 14} 130`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: body }} />;
 }
 
+/** A key that stays with a number card for as long as it is held. With its place as the key, a card would pop up again
+    whenever a lower one came in front of it. In Vengeance, 13 can be there twice. */
+export const cardKey = (cards: number[], i: number): string => `${cards[i]}-${i - cards.indexOf(cards[i]!)}`;
+
 /** What somebody is holding, small enough to sit next to their name. */
 export function MiniHand({ hand }: { hand: Hand }) {
   if (hand.cards.length === 0 && hand.mods.length === 0) return null;
@@ -59,7 +63,7 @@ export function MiniHand({ hand }: { hand: Hand }) {
       {flip7 ? (
         <span class="tag is-flip7">Flip 7</span>
       ) : (
-        hand.cards.map((card, i) => <Card key={`${card}-${i}`} face={card} look="tiny" class="mini" />)
+        hand.cards.map((card, i) => <Card key={cardKey(hand.cards, i)} face={card} look="tiny" class="mini" />)
       )}
       {hand.mods.map((mod) => (
         <Card key={mod} face={modLabel(mod)} look="tiny" class="mini" />

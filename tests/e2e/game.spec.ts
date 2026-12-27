@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { type Locator, expect, test } from '@playwright/test';
 import { bank, host, join, lane, phone, tap, typeScore } from './phones.ts';
 
 test('a whole game, with everybody entering their own cards', async ({ browser }) => {
@@ -168,4 +168,34 @@ test('the border of a sheet stays where it is while cards are tapped', async ({ 
     expect(await edge(), `after the ${card}`).toBe(before);
   }
   await bank(ana, 100);
+});
+
+test('only the card that was tapped pops up, and the others stay still', async ({ browser }) => {
+  const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
+  await join(ben, await host(ana, 'Ana'), 'Ben');
+  await ana.getByRole('button', { name: 'With a Vengeance' }).click();
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  await ana.getByRole('button', { name: 'Enter my cards' }).click();
+
+  /** Writes down each card that pops up in there from now on. */
+  const popsIn = (place: Locator) =>
+    place.evaluateHandle((element) => {
+      const seen: string[] = [];
+      element.addEventListener('animationstart', ({ target }) => {
+        if ((target as Element).matches('.card')) seen.push((target as Element).textContent!);
+      });
+      return seen;
+    });
+  const total = ana.getByRole('list', { name: 'number cards' });
+  const race = lane(ben, 'Ana');
+  const pops = await Promise.all([popsIn(total), popsIn(race)]);
+
+  // Lower cards come in front of the others, 13 can be there twice, and the second tap on the 9 takes it away.
+  const hands: [tapped: number, held: string][] = [[13, '13'], [9, '9 13'], [13, '9 13 13'], [5, '5 9 13 13'], [9, '5 13 13'], [7, '5 7 13 13']];
+  for (const [tapped, held] of hands) {
+    await tap(ana, tapped);
+    await expect(total.locator('.card')).toHaveText(held.split(' '));
+    await expect(race.locator('.mini')).toHaveText(held.split(' '));
+  }
+  for (const seen of pops) await expect.poll(() => seen.jsonValue()).toEqual(['13', '9', '13', '5', '7']);
 });
