@@ -22,8 +22,20 @@ test('a whole game, with everybody entering their own cards', async ({ browser }
   await bank(ben, 36);
   await expect(cleo.getByText('flipped 7!')).toBeVisible();
 
-  await cleo.getByRole('button', { name: 'Enter my cards' }).click();
-  await cleo.getByRole('button', { name: 'Busted' }).click();
+  // Cleo taps Busted by accident and takes it back, which leaves the cards alone.
+  await tap(cleo, 5, 9, 'Busted');
+  await expect(cleo.getByRole('button', { name: 'Bank the bust' })).toBeVisible();
+  await expect(lane(ana, 'Cleo').locator('.lane-pending')).toHaveText('Bust');
+  await tap(cleo, 'Busted');
+  await expect(cleo.getByRole('button', { name: 'Bank 14' })).toBeVisible();
+  await expect(lane(ana, 'Cleo').locator('.lane-pending')).toHaveText('+14');
+
+  // A real bust needs no cards, but it does have to be banked.
+  await tap(cleo, 5, 9, 'Busted');
+  await expect(cleo.getByRole('list', { name: '0 of 7 number cards' })).toBeVisible();
+  await cleo.getByRole('button', { name: 'Close' }).click();
+  await cleo.getByRole('button', { name: 'Bank my bust' }).click();
+  await cleo.getByRole('button', { name: 'Bank the bust' }).click();
   for (const page of [ana, ben, cleo]) {
     await expect(page.getByRole('heading', { name: 'Round 2' })).toBeVisible();
     await expect(page.locator('.lane-name')).toHaveText(['Ana', 'Ben', 'Cleo']);

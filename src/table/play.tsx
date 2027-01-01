@@ -145,10 +145,12 @@ function Dock({ game, waiting, hands, helped, onEnter }: DockProps) {
   if (next) {
     const started = hands[next];
     const mine = next === mySeat?.id;
+    let label = mine ? 'Enter my cards' : `Enter cards for ${name(next)}`;
+    if (mine && started) label = started.end === 'bust' ? 'Bank my bust' : `Finish my cards, ${score(scoreHand(started, game.rules))} so far`;
     return (
       <div class="dock">
         <button type="button" class="button is-wide" onClick={() => onEnter(next)}>
-          {mine ? (started ? `Finish my cards, ${score(scoreHand(started, game.rules))} so far` : 'Enter my cards') : `Enter cards for ${name(next)}`}
+          {label}
         </button>
       </div>
     );

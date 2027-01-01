@@ -91,13 +91,8 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
     const mods = hand.mods.includes(mod) ? hand.mods.filter((other) => other !== mod) : [...hand.mods, mod];
     change({ ...hand, end: busted && !rules.brutal ? 'stay' : hand.end, mods });
   };
-  const bust = () => {
-    const over: Hand = { ...emptyHand(), end: 'bust', mods: rules.brutal ? hand.mods : [] };
-    // In Brutal, minus cards still count after a bust, so there may be more to tap.
-    if (rules.brutal && !busted) change(over);
-    else if (busted) change({ ...hand, end: 'stay' });
-    else void send(over);
-  };
+  // Like everything else here, it only counts once it is banked. The cards stay until then, in case this was a slip.
+  const tapBust = () => change({ ...hand, end: busted ? 'stay' : 'bust' });
 
   const isMine = seat.profileId === me || seat.also.includes(me ?? '');
   const others = game.players.filter(({ seatId }) => seatId !== seat.id).map(({ seatId }) => seatOf(room, seatId));
@@ -213,7 +208,7 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
             <Icon name="freeze" size={18} /> Frozen
           </button>
         )}
-        <button type="button" class="chip is-bust" aria-pressed={busted} disabled={busy} onClick={bust}>
+        <button type="button" class="chip is-bust" aria-pressed={busted} disabled={busy} onClick={tapBust}>
           <Icon name="bust" size={18} /> Busted
         </button>
         <button
