@@ -36,7 +36,7 @@ export function Race({ game, people, hands = {}, banked = new Set(), waiting = [
   const started = game.rounds.length > 0;
 
   return (
-    <div class={`race ${table.length > 6 ? 'is-tight' : table.length < 5 ? 'is-roomy' : ''}`} style={{ '--finish': target / scale }}>
+    <div class={`race ${table.length > 6 ? 'is-tight' : table.length < 5 ? 'is-roomy' : ''}`} style={{ '--finish': target / scale, '--lanes': table.length }}>
       <div class="race-line" aria-hidden="true">
         <span>{target}</span>
       </div>

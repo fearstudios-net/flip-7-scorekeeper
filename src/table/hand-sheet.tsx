@@ -100,7 +100,7 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
 
   return (
     <Sheet
-      class={`hand-sheet ${slow ? 'is-stuck' : ''}`}
+      class={`hand-sheet ${typing ? 'is-typing' : ''} ${slow ? 'is-stuck' : ''}`}
       onClose={onClose}
       title={
         <span class="hand-title">
@@ -112,9 +112,54 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
         </span>
       }
       footer={
-        <button type="button" class={`button is-wide ${flipped7 ? 'is-flip7' : ''} ${busted ? 'is-danger' : ''}`} disabled={busy || isBlank(hand)} onClick={() => send(hand)}>
-          {slow ? 'Waiting for a connection' : busted ? `${verb} the bust${points ? `, ${score(points)}` : ''}` : isBlank(hand) ? verb : `${verb} ${score(points)}`}
-        </button>
+        <>
+          {flipped7 && (
+            <div class="flip7-banner">
+              <strong>Flip 7!</strong>
+              {rules.brutal ? (
+                <label class="strike">
+                  <span class="visually-hidden">Use the 15 points</span>
+                  <select value={hand.strike ?? ''} onChange={({ currentTarget }) => change({ ...hand, strike: currentTarget.value || null })}>
+                    <option value="">{FLIP_7_BONUS} more for {isMine ? 'me' : seat.name}</option>
+                    {others.map((other) => (
+                      <option key={other.id} value={other.id}>
+                        Take {FLIP_7_BONUS} off {other.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <span>{FLIP_7_BONUS} bonus points</span>
+              )}
+            </div>
+          )}
+          <div class="hand-actions">
+            {rules.mode === 'classic' && !typing && (
+              <button type="button" class="chip is-ice" aria-pressed={hand.end === 'freeze'} onClick={() => change({ ...hand, end: hand.end === 'freeze' ? 'stay' : 'freeze' })}>
+                <Icon name="freeze" size={18} /> Frozen
+              </button>
+            )}
+            <button type="button" class="chip is-bust" aria-pressed={busted} disabled={busy} onClick={tapBust}>
+              <Icon name="bust" size={18} /> Busted
+            </button>
+            <button
+              type="button"
+              class="chip"
+              onClick={() => {
+                change(emptyHand());
+                setTyping(!typing);
+              }}
+            >
+              <Icon name={typing ? 'cards' : 'keypad'} size={18} /> {typing ? 'Tap cards' : 'Type it'}
+            </button>
+            <button type="button" class="chip is-icon" aria-label="Undo" disabled={undo.length === 0} onClick={stepBack}>
+              <Icon name="undo" size={18} />
+            </button>
+          </div>
+          <button type="button" class={`button is-wide ${flipped7 ? 'is-flip7' : ''} ${busted ? 'is-danger' : ''}`} disabled={busy || isBlank(hand)} onClick={() => send(hand)}>
+            {slow ? 'Waiting for a connection' : busted ? `${verb} the bust${points ? `, ${score(points)}` : ''}` : isBlank(hand) ? verb : `${verb} ${score(points)}`}
+          </button>
+        </>
       }
     >
       <div class={`tally ${flipped7 ? 'is-full' : ''}`}>
@@ -178,53 +223,8 @@ export function HandSheet({ seat, game, round, onClose }: Props) {
               <ModButton key={mod} label={modLabel(mod)} isMinus={rules.mode === 'vengeance'} isHeld={hand.mods.includes(mod)} onTap={() => tapMod(mod)} />
             ))}
           </div>
-
-          {flipped7 && (
-            <div class="flip7-banner">
-              <strong>Flip 7!</strong>
-              {rules.brutal ? (
-                <label class="strike">
-                  <span class="visually-hidden">Use the 15 points</span>
-                  <select value={hand.strike ?? ''} onChange={({ currentTarget }) => change({ ...hand, strike: currentTarget.value || null })}>
-                    <option value="">{FLIP_7_BONUS} more for {isMine ? 'me' : seat.name}</option>
-                    {others.map((other) => (
-                      <option key={other.id} value={other.id}>
-                        Take {FLIP_7_BONUS} off {other.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : (
-                <span>{FLIP_7_BONUS} bonus points</span>
-              )}
-            </div>
-          )}
         </>
       )}
-
-      <div class="hand-actions">
-        {rules.mode === 'classic' && !typing && (
-          <button type="button" class="chip is-ice" aria-pressed={hand.end === 'freeze'} onClick={() => change({ ...hand, end: hand.end === 'freeze' ? 'stay' : 'freeze' })}>
-            <Icon name="freeze" size={18} /> Frozen
-          </button>
-        )}
-        <button type="button" class="chip is-bust" aria-pressed={busted} disabled={busy} onClick={tapBust}>
-          <Icon name="bust" size={18} /> Busted
-        </button>
-        <button
-          type="button"
-          class="chip"
-          onClick={() => {
-            change(emptyHand());
-            setTyping(!typing);
-          }}
-        >
-          <Icon name={typing ? 'cards' : 'keypad'} size={18} /> {typing ? 'Tap cards' : 'Type it'}
-        </button>
-        <button type="button" class="chip is-icon" aria-label="Undo" disabled={undo.length === 0} onClick={stepBack}>
-          <Icon name="undo" size={18} />
-        </button>
-      </div>
     </Sheet>
   );
 }

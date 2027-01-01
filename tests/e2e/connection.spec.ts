@@ -69,6 +69,7 @@ test('late arrivals start with the next round, and a seat can move to another ph
   await ana.context().close();
   await cleo.getByRole('button', { name: 'Game menu' }).click();
   await cleo.getByRole('button', { name: 'Take over from Ana' }).click();
+  await expect(cleo.getByRole('dialog')).toHaveCount(0);
   await expect(cleo.getByRole('button', { name: 'Enter my cards' })).toBeVisible();
   await tap(cleo, 12);
   await bank(cleo, 12);

@@ -1,22 +1,5 @@
-import { type Page, expect, test } from '@playwright/test';
-import { bank, host, join, phone, tap, typeScore } from './phones.ts';
-
-/** Nothing sticks out sideways, not even hidden, because iPhones let people drag hidden overflow into view. */
-async function expectLocked(page: Page, where: string): Promise<void> {
-  const found = await page.evaluate(() => {
-    window.scrollTo(200, window.scrollY);
-    const { documentElement: html, body } = document;
-    const layers = [...document.querySelectorAll('.sheet-layer')];
-    for (const layer of layers) layer.scrollTo(200, 200);
-    return {
-      sideways: window.scrollX + body.scrollLeft,
-      sticksOut: Math.max(html.scrollWidth, body.scrollWidth) - html.clientWidth,
-      sheets: layers.reduce((most, layer) => Math.max(most, layer.scrollTop, layer.scrollLeft), 0),
-      bounce: getComputedStyle(html).overscrollBehavior,
-    };
-  });
-  expect(found, where).toEqual({ sideways: 0, sticksOut: 0, sheets: 0, bounce: 'none' });
-}
+import { expect, test } from '@playwright/test';
+import { bank, expectLocked, host, join, phone, tap, typeScore } from './phones.ts';
 
 test('no page can be dragged past its edges', async ({ browser }) => {
   const [ana, ben] = await Promise.all([phone(browser), phone(browser)]);
@@ -31,11 +14,13 @@ test('no page can be dragged past its edges', async ({ browser }) => {
   await ana.getByRole('button', { name: 'Start the game' }).click();
   await tap(ana, 0, 1, 2, 3, 4, 5, 6);
   await expectLocked(ana, 'cards');
-  // The page behind a sheet stays where it is, and the sheet can still be scrolled.
+  // The page behind a sheet stays where it is, and a sheet that is too high can still be scrolled.
+  await ana.setViewportSize({ width: 320, height: 360 });
   await ana.locator('.sheet-body').hover();
   await ana.mouse.wheel(0, 2000);
   await expect.poll(() => ana.locator('.sheet-body').evaluate((body) => body.scrollTop)).toBeGreaterThan(0);
   expect(await ana.evaluate(() => window.scrollY)).toBe(0);
+  await ana.setViewportSize({ width: 320, height: 568 });
   await bank(ana, 36);
   await expect(ben.getByText('flipped 7!')).toBeVisible();
   await expectLocked(ben, 'table');

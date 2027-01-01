@@ -37,6 +37,9 @@
   --text: 'Overpass Variable', system-ui, -apple-system, sans-serif;
 
   --pad: 16px;
+  /* How much of its full size something gets. Where the screen is low, as on a phone set to show everything
+     larger, sheets, the start page and the race take less than 1px, down to 0px. */
+  --full: 1px;
   /* What is behind things that float over a scrolling page. */
   --behind: var(--field);
   --bounce: cubic-bezier(0.3, 1.4, 0.5, 1);

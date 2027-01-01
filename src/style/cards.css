@@ -244,7 +244,7 @@
   z-index: 1;
   bottom: 0;
   margin: 0 calc(var(--pad) * -1);
-  padding: 18px var(--pad) calc(20px + var(--safe-bottom));
+  padding: 18px var(--pad) calc(10px + 10 * var(--full) + var(--safe-bottom));
   background: linear-gradient(transparent, var(--behind) 18px);
 }
 

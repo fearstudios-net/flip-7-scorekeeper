@@ -121,8 +121,17 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding-top: calc(24px + var(--safe-top));
-  padding-bottom: 32px;
+  padding-top: calc(12px + 12 * var(--full) + var(--safe-top));
+  padding-bottom: calc(20px + 12 * var(--full));
+}
+
+/* On a low screen all of it gets smaller, so the button to host a game is not hidden behind the tabs. */
+@supports (height: 1svh) {
+  @media (max-width: 759px) {
+    .home {
+      --full: clamp(0px, (100svh - 40vw - 506px - var(--safe-top) - var(--safe-bottom)) / 130 + 1px, 1px);
+    }
+  }
 }
 
 /* Room to spare goes around them. */
@@ -151,16 +160,28 @@
   margin-top: -13px;
 }
 
+.hero .sign-band {
+  font-size: calc(clamp(30px, 150vw / var(--letters), 74px) - 10px + 10 * var(--full));
+}
+
 .hero .sign-ribbon {
   margin-top: -7px;
-  font-size: 34px;
+  font-size: calc(25px + 9 * var(--full));
 }
 
 .hero p {
   max-width: 320px;
-  margin: 14px auto 0;
+  margin: calc(6px + 8 * var(--full)) auto 0;
+  font-size: calc(14px + 2 * var(--full));
   font-weight: 600;
   line-height: 1.35;
+}
+
+/* On the lowest screens the button matters more. */
+@media (max-height: 480px) {
+  .hero p {
+    display: none;
+  }
 }
 
 /* Seven cards, spread wide enough to read every number. */
@@ -172,7 +193,7 @@
 }
 
 .fan .card {
-  --w: min(66px, 15.5vw);
+  --w: calc(min(66px, 15.5vw) - 14px + 14 * var(--full));
   margin-inline: calc(var(--w) / -2);
   box-shadow: 0 0 0 1px var(--night);
   transform: rotate(calc(var(--i) * 4.5deg));
@@ -185,7 +206,7 @@
 }
 
 .home-start {
-  padding-top: 16px;
+  padding-top: calc(4px + 12 * var(--full));
 }
 
 .has-tables .home-start {
@@ -196,7 +217,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 10px 0 9px;
+  margin: calc(3px + 7 * var(--full)) 0 calc(2px + 7 * var(--full));
   color: var(--dim);
   font-weight: 600;
 }
@@ -244,6 +265,23 @@
   right: -10px;
 }
 
+/* Five faces next to each other would leave no room for the words. */
+@media (max-width: 340px) {
+  .home .faces .avatar {
+    --size: 28px !important;
+  }
+
+  .home .faces .avatar + .avatar {
+    margin-left: -13px;
+  }
+}
+
+@media (max-width: 300px) {
+  .table-row strong {
+    white-space: normal;
+  }
+}
+
 .code-field {
   position: relative;
   display: block;
@@ -273,7 +311,7 @@
 
 /* Smaller where five of them would run over the frame of the page. */
 .code-slots .flip {
-  --w: min(54px, 18.5vw - 14px);
+  --w: calc(min(54px, 18.5vw - 14px) - 9px + 9 * var(--full));
   border-radius: 5px;
 }
 
@@ -357,10 +395,12 @@
   grid-row: 1 / 3;
 }
 
+/* What does not fit next to the name goes under it. */
 .league-name {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 0 8px;
   min-width: 0;
 }
 
@@ -504,9 +544,10 @@
 
 .rival-text {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 0 10px;
 }
 
 .rival-text strong {
@@ -517,7 +558,6 @@
 }
 
 .rival-text small {
-  flex: none;
   color: var(--dim);
 }
 

@@ -49,3 +49,24 @@ export async function typeScore(page: Page, points: number): Promise<void> {
 
 /** A lane of the race, by the player's name. */
 export const lane = (page: Page, name: string) => page.locator('.lane', { hasText: name });
+
+/** Nothing sticks out sideways, not even hidden, because iPhones let people drag hidden overflow into view. */
+export async function expectLocked(page: Page, where: string): Promise<void> {
+  const found = await page.evaluate(() => {
+    window.scrollTo(200, window.scrollY);
+    const { documentElement: html, body } = document;
+    const layers = [...document.querySelectorAll('.sheet-layer')];
+    for (const layer of layers) layer.scrollTo(200, 200);
+    return {
+      sideways: window.scrollX + body.scrollLeft,
+      sticksOut: Math.max(html.scrollWidth, body.scrollWidth) - html.clientWidth,
+      // The page itself cuts off what runs past its right edge, which nobody can read or tap then.
+      cutOff: [...document.querySelectorAll('button, input, h2, strong, small')]
+        .filter((element) => !element.closest('.is-scrolling, .sheet-scroll') && element.getBoundingClientRect().right > html.clientWidth)
+        .map((element) => element.textContent),
+      sheets: layers.reduce((most, layer) => Math.max(most, layer.scrollTop, layer.scrollLeft), 0),
+      bounce: getComputedStyle(html).overscrollBehavior,
+    };
+  });
+  expect(found, where).toEqual({ sideways: 0, sticksOut: 0, cutOff: [], sheets: 0, bounce: 'none' });
+}

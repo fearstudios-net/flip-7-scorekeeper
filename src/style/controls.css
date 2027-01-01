@@ -195,6 +195,13 @@
   }
 }
 
+@media (max-width: 300px) {
+  .options:not(.is-scrolling) button {
+    padding-inline: 2px;
+    font-size: 18px;
+  }
+}
+
 .options.is-scrolling {
   overflow-x: auto;
   overscroll-behavior-x: none;
@@ -309,7 +316,7 @@ select.input {
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 54px;
+  min-height: calc(50px + 4 * var(--full));
   padding: 2px 4px 0;
   font-size: 17px;
   font-weight: 600;
@@ -454,6 +461,8 @@ select.input {
   align-items: flex-end;
   justify-content: center;
   overflow: clip;
+  /* So a sheet can tell how much room it has, also while the keyboard is open. */
+  container-type: size;
 }
 
 .sheet-backdrop {
@@ -471,12 +480,44 @@ select.input {
   display: flex;
   flex-direction: column;
   width: min(100%, 520px);
-  max-height: calc(100% - 14px - var(--safe-top));
+  max-height: calc(100% - 6px - 8 * var(--full) - var(--safe-top));
   border: 2.5px solid var(--night);
   border-bottom: 0;
   border-radius: 14px 14px 0 0;
   background: radial-gradient(120% 90% at 50% 42%, var(--glow), var(--behind) 90%) var(--behind);
   animation: sheet-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* A sheet is at its full size from about 460px of room, and at its smallest where a keyboard leaves about 310px.
+   The one with the cards needs more, and has its own sum. */
+.sheet {
+  --high: 100vh;
+  --wide: 100vw;
+  --full: clamp(0px, min((var(--high) - 312px) / 149, (var(--wide) - 309px) / 41), 1px);
+}
+
+/* These go by the page, which does not get any lower when a keyboard opens. */
+.sheet.is-typing {
+  --high: 57vh;
+}
+
+@supports (height: 1svh) {
+  .sheet {
+    --high: 100svh;
+  }
+
+  .sheet.is-typing {
+    --high: 57svh;
+  }
+}
+
+/* What is really left for it. */
+@supports (height: 1cqh) {
+  .sheet,
+  .sheet.is-typing {
+    --high: 100cqh;
+    --wide: 100cqw;
+  }
 }
 
 /* The ribbon goes on below the screen on a phone. The yellow line is never seen, because the picture takes its
@@ -507,7 +548,7 @@ select.input {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 20px 8px 0;
+  padding: calc(8px + 10 * var(--full)) 20px 8px 0;
 }
 
 .sheet-head h2 {
@@ -518,7 +559,7 @@ select.input {
   border: 0 solid transparent;
   border-image: url('./art/ribbon.svg?inline') 24 66 24 24 fill / 8px 22px 8px 8px;
   color: var(--ink);
-  font-size: 28px;
+  font-size: calc(20px + 8 * var(--full));
 }
 
 /* Where the ribbon goes around the edge of the sheet. */
@@ -537,13 +578,13 @@ select.input {
 .sheet-body {
   flex: 1;
   min-height: 0;
-  padding: 6px var(--pad) 18px;
+  padding: calc(6 * var(--full)) var(--pad) 18px;
   overflow: hidden auto;
   overscroll-behavior: none;
 }
 
 .sheet-body:last-child {
-  padding-bottom: calc(20px + var(--safe-bottom));
+  padding-bottom: calc(10px + 10 * var(--full) + var(--safe-bottom));
 }
 
 .has-form .sheet-body {
@@ -554,10 +595,21 @@ select.input {
   margin-top: 14px;
 }
 
+/* With the keyboard open on the lowest phones, there is room for the field or for this. */
+@container (max-height: 320px) {
+  .sheet-intro {
+    display: none;
+  }
+
+  .sheet-intro + .person-form {
+    margin-top: 0;
+  }
+}
+
 .sheet-foot {
   display: flex;
   gap: 10px;
-  padding: 6px var(--pad) calc(20px + var(--safe-bottom));
+  padding: 6px var(--pad) calc(10px + 10 * var(--full) + var(--safe-bottom));
 }
 
 .sheet-foot .button {
@@ -566,19 +618,20 @@ select.input {
 }
 
 /* Next to each other. */
-.sheet-foot .button:not(:only-child) {
+.sheet-foot .button:not(:only-of-type) {
   font-size: 24px;
   letter-spacing: 0.03em;
 }
 
-@media (min-width: 640px) {
+/* A phone on its side is wide enough, but too low for this. */
+@media (min-width: 640px) and (min-height: 480px) {
   .sheet-layer {
     align-items: center;
   }
 
   .sheet {
     --pad: 22px;
-    max-height: calc(100% - 48px);
+    max-height: calc(100% - 6px - 42 * var(--full));
     border-bottom: 2.5px solid var(--night);
     border-radius: 14px;
   }
